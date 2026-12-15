@@ -82,6 +82,7 @@
 .hb .mc .k{font-size:10.5px;font-weight:600;color:var(--fg);text-transform:uppercase;letter-spacing:.05em}
 .hb .mc .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .hb .mc .s{font-size:11px;color:var(--dim)}
+.hb .mrow .mfoot{font-size:11.5px;color:var(--dim);margin-top:6px}
 .hb .mc.cc{background:var(--amber-bg)}
 .hb .mc.sv{background:rgba(124,77,219,.08)}
 .hb .panel{background:var(--hover);border:1px solid var(--border);border-radius:10px;padding:2px 14px 14px;margin-top:22px}
@@ -277,7 +278,10 @@ dash.calc('months6', {
       const spare = income + extraIn - nonneg - kyle - mariaSide;
       const saved = Math.min(planned, Math.max(0, spare));
       const left = spare - saved;
-      out.push({ month: m, label: dt.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }), income: income + extraIn, commission: commissionIn, nonneg, oneoff, maria: mariaSide, kyle, saved, left, planned, credit: Math.max(0, -left) });
+      const debtOf = (re) => boxes.filter((b) => b.section === 'nonneg' && re.test(b.name || '')).reduce((t, b) => t + mon(b, m), 0);
+      const payout = -(events || []).filter((e) => e.include && e.month === m && Number(e.amount) < 0 && /lender|debt|loan/i.test(e.label || '')).reduce((t, e) => t + Number(e.amount), 0);
+      const mariaDebt = debtOf(/maria.*debt/i), kyleDebt = debtOf(/kyle.*debt/i) + payout;
+      out.push({ payout, mariaDebt, kyleDebt, bills: nonneg - mariaDebt - kyleDebt, sides: kyle + mariaSide, month: m, label: dt.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }), income: income + extraIn, commission: commissionIn, nonneg, oneoff, maria: mariaSide, kyle, saved, left, planned, credit: Math.max(0, -left) });
     }
     return out;
   },
@@ -419,13 +423,15 @@ dash.calc('projection', {
       const cells = mk('div', 'mcells');
       const cell = (k, v, sub, cls, vcls, field) => { const c = mk('div', 'mc' + (cls ? ' ' + cls : '')); c.append(mk('div', 'k', k)); const vv = mk('div', 'v' + (vcls ? ' ' + vcls : ''), v); vv.dataset.source = 'months6'; vv.dataset.field = field; vv.dataset.where = 'month=' + r.month; c.appendChild(vv); if (sub) c.append(mk('div', 's', sub)); cells.appendChild(c); };
       cell('Money in', H.fmt(r.income), r.commission ? 'Incl. ' + H.fmt(r.commission) + ' commission' : 'No commission paid', '', '', 'income');
-      cell('Non-negotiables', H.fmt(r.nonneg), r.oneoff < 0 ? 'Incl. ' + H.fmt(-r.oneoff) + ' one-off' : '', '', '', 'nonneg');
-      cell('Maria', H.fmt(r.maria), '', '', '', 'maria');
-      cell('Kyle', H.fmt(r.kyle), '', '', '', 'kyle');
+      cell('Non-negotiables', H.fmt(r.bills), r.bills > 0 && r.oneoff < 0 && -r.oneoff > r.payout ? 'Bills, incl. one-offs' : 'Bills', '', '', 'bills');
+      cell('Maria\'s debts covered', H.fmt(r.mariaDebt), '', '', '', 'mariaDebt');
+      cell('Kyle\'s debts covered', H.fmt(r.kyleDebt), r.payout ? 'Incl. ' + H.fmt(r.payout) + ' to pay out lenders' : r.kyleDebt ? '' : 'Paid off', '', '', 'kyleDebt');
       cell('Savings', H.fmt(r.saved), r.saved < r.planned ? 'Planned ' + H.fmt(r.planned) + ', only what\'s spare' : 'Into joint savings', 'sv', '', 'saved');
       cell('Left at month end', (r.left < 0 ? '−' : '') + H.fmt(Math.abs(r.left)), r.left < 0 ? 'Short' : 'Spare', '', r.left < 0 ? 'r' : 'g', 'left');
       cell('Place on credit card', H.fmt(r.credit), r.credit ? 'Covers the shortfall' : 'Nothing needed', 'cc', 'a', 'credit');
-      row.appendChild(cells); el.appendChild(row);
+      row.appendChild(cells);
+      row.appendChild(mk('div', 'mfoot', 'Left at month end is also after ' + H.fmt(r.sides) + ' pocket money and car (see each side below).'));
+      el.appendChild(row);
     });
   });
 
