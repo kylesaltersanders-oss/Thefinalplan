@@ -114,6 +114,32 @@
 .hb .tq .tqq{font-size:14px!important}
 .hb .tq button{min-height:40px;font-size:14px!important}
 @media (max-width:760px){.hb.as-kyle .mcells .task.open[data-person="kyle"], .hb.as-maria .mcells .task.open[data-person="maria"]{grid-column:1/-1}}
+.hb .intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 30%,#4cc3ff,#2f7cf6 45%,#1747b8);transition:opacity .6s,transform .6s}
+.hb .intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.hb .intro-card{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.hb .monty{width:min(230px,52vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:bob 2.4s ease-in-out infinite}
+.hb .monty .tail{transform-origin:160px 190px;animation:wag .5s ease-in-out infinite alternate}
+.hb .monty .mouth{opacity:0}
+.hb .intro.talk .monty .mouth{animation:yap .22s steps(2) infinite}
+.hb .intro.talk .monty .smile{opacity:0}
+.hb .intro.talk .monty .head{animation:nod .44s ease-in-out infinite}
+@keyframes yap{0%{opacity:1}100%{opacity:0}}
+@keyframes wag{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes nod{50%{transform:translateY(2px) rotate(1deg)}}
+.hb .bubble{position:relative;order:-1;background:#fff;color:#1a1d27;border-radius:18px;padding:18px 20px;font-size:18px;font-weight:600;line-height:1.45;min-height:120px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.hb .bubble:after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top-color:#fff}
+.hb .bubble .iline{margin:0;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hb .intro-dots{display:flex;gap:6px}
+.hb .intro-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
+.hb .intro-dots i.on{background:#fff}
+.hb .intro-btns{display:flex;gap:10px;width:100%;justify-content:center}
+.hb .intro-btns button{border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:800;padding:12px 22px;cursor:pointer}
+.hb .intro .inext{background:#fff;color:#1747b8;min-width:160px}
+.hb .intro .iskip{background:rgba(255,255,255,.18);color:#fff}
+@media (prefers-reduced-motion:reduce){.hb .monty, .hb .monty *{animation:none!important}}
+.hb .viewer .vmonty{padding:5px 8px}
 .hb .task .tq{display:none}
 .hb.as-kyle .task.open[data-person="kyle"], .hb.as-maria .task.open[data-person="maria"]{position:relative;box-shadow:0 0 0 3px #2f6fe0,0 0 22px 6px rgba(47,111,224,.45);animation:halo 1.8s ease-in-out infinite;z-index:1}
 .hb.as-kyle .task.open[data-person="kyle"] .tq, .hb.as-maria .task.open[data-person="maria"] .tq{display:block}
@@ -200,8 +226,29 @@
 <div class="hb"><div class="viewer" id="viewer" role="group" aria-label="Viewing as">
   <button type="button" data-as="kyle">Kyle</button><button type="button" data-as="maria">Maria</button>
   <span class="vcount" data-draw="task-count" data-source="tasks"></span>
-  <button type="button" class="vnext" id="vnext">Next ›</button>
-</div><div class="tbar" data-draw="task-bar" data-source="tasks"></div><div class="wrap">
+  <button type="button" class="vnext" id="vnext">Next ›</button><button type="button" class="vmonty" id="vmonty" title="Watch Monty's intro again" aria-label="Watch Monty's intro again">🐶</button>
+</div><div class="intro" id="intro" hidden><div class="intro-card"><svg class="monty" viewBox="0 0 220 240" role="img" aria-label="Monty the dog, talking">
+  <ellipse cx="110" cy="228" rx="70" ry="9" fill="rgba(0,0,0,.15)"/>
+  <g class="tail"><path d="M160 190 Q196 168 186 140" stroke="#b9772f" stroke-width="14" fill="none" stroke-linecap="round"/></g>
+  <path d="M58 228 Q52 150 110 140 Q168 150 162 228Z" fill="#c98a45"/>
+  <path d="M86 228 Q84 176 110 170 Q136 176 134 228Z" fill="#f3e2c7"/>
+  <ellipse cx="80" cy="226" rx="16" ry="9" fill="#f3e2c7"/><ellipse cx="140" cy="226" rx="16" ry="9" fill="#f3e2c7"/>
+  <path d="M74 150 Q110 166 146 150" stroke="#1f5fd6" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <circle cx="110" cy="166" r="7" fill="#ffd34d" stroke="#c99a00" stroke-width="2"/>
+  <g class="head">
+    <path d="M52 52 Q30 60 34 112 Q40 132 58 120 Q66 90 70 62Z" fill="#7a4a1f"/>
+    <path d="M168 52 Q190 60 186 112 Q180 132 162 120 Q154 90 150 62Z" fill="#7a4a1f"/>
+    <ellipse cx="110" cy="84" rx="58" ry="56" fill="#c98a45"/>
+    <ellipse cx="110" cy="112" rx="34" ry="26" fill="#f3e2c7"/>
+    <circle cx="88" cy="78" r="9" fill="#2a1a0e"/><circle cx="132" cy="78" r="9" fill="#2a1a0e"/>
+    <circle cx="91" cy="75" r="3" fill="#fff"/><circle cx="135" cy="75" r="3" fill="#fff"/>
+    <path d="M76 62 Q88 56 98 62 M122 62 Q132 56 144 62" stroke="#7a4a1f" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="110" cy="100" rx="11" ry="8" fill="#2a1a0e"/><ellipse cx="107" cy="97" rx="3" ry="2" fill="#fff" opacity=".7"/>
+    <path d="M110 108 L110 116" stroke="#2a1a0e" stroke-width="3"/>
+    <g class="mouth"><path d="M92 116 Q110 134 128 116 Q110 124 92 116Z" fill="#5a1f1f"/><path d="M102 124 Q110 140 118 124Z" fill="#ff7a8a"/></g>
+    <path class="smile" d="M94 116 Q102 124 110 116 Q118 124 126 116" stroke="#2a1a0e" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+</svg><div class="bubble"><p class="iline" hidden>G'day! I'm Monty. Kyle asked me to show you around before you dive in.</p><p class="iline" hidden>This is The Final Plan. All our money lands in one account. The bills and both our debts get paid first, then the rest is ours.</p><p class="iline" hidden>Kyle built it with Claude, so everything we spend and save is in one place.</p><p class="iline" hidden>Up top is Our Way: what we're putting into savings each month, and the fun stuff we're saving for.</p><p class="iline" hidden>Maria, a few numbers need your eyes. Look for the glowing blue tiles, tap ✓ or ✗, and you're done. Righto, let's go!</p></div><div class="intro-dots"><i></i><i></i><i></i><i></i><i></i></div><div class="intro-btns"><button type="button" class="iskip" id="intro-skip">Skip</button><button type="button" class="inext" id="intro-next">Next →</button></div></div></div><div class="tbar" data-draw="task-bar" data-source="tasks"></div><div class="wrap">
 <header>
   <h1>Household money flow</h1>
   <div class="meta">Kyle &amp; Maria &middot; All amounts per month, after tax &middot; Everything saves as you type &middot; Figures are saved only in this browser</div>
@@ -737,6 +784,27 @@ dash.calc('projection', {
   let saved = 'kyle'; try { saved = localStorage.getItem('hb-viewer') || 'kyle'; } catch (e) {}
   set(saved);
   setInterval(refresh, 1500);
+})();
+
+(function () {
+  const box = document.getElementById('intro'); if (!box) return;
+  const lines = [...box.querySelectorAll('.iline')], dots = [...box.querySelectorAll('.intro-dots i')];
+  const next = document.getElementById('intro-next'), skip = document.getElementById('intro-skip');
+  let i = -1, talkT;
+  const show = (k) => {
+    i = k; lines.forEach((l, j) => { l.hidden = j !== k; }); dots.forEach((d, j) => d.classList.toggle('on', j <= k));
+    next.textContent = k === lines.length - 1 ? "Let's go →" : 'Next →';
+    box.classList.add('talk'); clearTimeout(talkT);
+    talkT = setTimeout(() => box.classList.remove('talk'), Math.min(4200, 900 + lines[k].textContent.length * 28));
+  };
+  const close = () => { try { localStorage.setItem('hb-intro-seen', '1'); } catch (e) {} box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out', 'talk'); }, 600); };
+  const open = () => { box.hidden = false; box.classList.remove('out'); show(0); };
+  next.addEventListener('click', () => { if (i >= lines.length - 1) close(); else show(i + 1); });
+  skip.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => { if (!box.hidden && e.key === 'Escape') close(); });
+  const replay = document.getElementById('vmonty'); if (replay) replay.addEventListener('click', open);
+  let seen = false; try { seen = !!localStorage.getItem('hb-intro-seen'); } catch (e) {}
+  if (!seen) open();
 })();
 </script>
 
