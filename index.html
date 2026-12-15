@@ -119,7 +119,7 @@
 .hb .tq button{min-height:40px;font-size:14px!important}
 @media (max-width:760px){.hb.as-kyle .mcells .task.open[data-person="kyle"], .hb.as-maria .mcells .task.open[data-person="maria"]{grid-column:1/-1}}
 .hb .intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 30%,#4cc3ff,#2f7cf6 45%,#1747b8);transition:opacity .6s,transform .6s}
-.hb .intro [hidden]{display:none!important}
+.hb .intro[hidden], .hb .intro [hidden]{display:none!important}
 .hb .conf{width:min(520px,100%);background:#fff;color:#1a1d27;border-radius:18px;padding:26px 24px;box-shadow:0 14px 40px rgba(0,0,0,.25);text-align:center;animation:pop .4s ease-out}
 .hb .conf .lock{font-size:40px;line-height:1}
 .hb .conf h3{margin:10px 0 8px;font-size:23px;font-weight:800;color:#1747b8}
@@ -156,6 +156,7 @@
 @media (prefers-reduced-motion:reduce){.hb .task.open{animation:none!important}}
 .hb .tq{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
 .hb .tq .tqq{font-size:12.5px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.hb .tq .tqm{font-size:16px;font-weight:800;color:#1747b8;margin:-2px 0 8px}
 .hb .tq .tqb{display:flex;gap:6px}
 .hb .tq button{flex:1;border:0;border-radius:6px;padding:7px 8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .hb .tq .yes{background:var(--green);color:#fff}
@@ -394,6 +395,7 @@ window.hb = {
     el.classList.add('task', 'open'); el.dataset.person = t.person; el.dataset.task = t.id;
     const all = window.hb.tasks().filter((x) => x.person === t.person).sort((a, b) => (a.order || 0) - (b.order || 0));
     const q = mk('div', 'tq'); q.appendChild(mk('div', 'step', 'Step ' + (all.indexOf(t) + 1) + ' of ' + all.length)); q.appendChild(mk('div', 'tqq', t.q || 'Is this right?'));
+    if (t.month) q.appendChild(mk('div', 'tqm', new Date(t.month + '-01T00:00:00').toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }) + ': ' + H.fmt(value)));
     const b = mk('div', 'tqb'); const yes = mk('button', 'yes', '✓ Yes'); const no = mk('button', 'no', '✗ Change'); yes.type = no.type = 'button'; b.append(yes, no); q.appendChild(b);
     const fix = mk('div', 'tqf'); fix.hidden = true; fix.appendChild(mk('div', null, 'Type the right amount'));
     const done = (patch) => H.save((db) => db.doc('data/household/tasks/' + t.id).update({ ...patch, doneAt: new Date().toISOString() })).then(() => setTimeout(() => H.next && H.next(), 500));
@@ -631,10 +633,11 @@ dash.calc('projection', {
       const cell = (k, v, sub, cls, vcls, field) => { const c = mk('div', 'mc' + (cls ? ' ' + cls : '')); c.append(mk('div', 'k', k)); const vv = mk('div', 'v' + (vcls ? ' ' + vcls : ''), v); vv.dataset.source = 'months6'; vv.dataset.field = field; vv.dataset.where = 'month=' + r.month; c.appendChild(vv); if (sub) c.append(mk('div', 's', sub)); cells.appendChild(c); return c; };
       cell('Money in', H.fmt(r.income), r.commission ? 'Incl. ' + H.fmt(r.commission) + ' commission' : 'No commission paid', '', '', 'income');
       cell('Non-negotiables', H.fmt(r.bills), r.bills > 0 && r.oneoff < 0 && -r.oneoff > r.payout ? 'Bills, incl. one-offs' : 'Bills', '', '', 'bills');
-      const mdc = cell('Maria\'s debts covered', H.fmt(r.mariaDebt), '', '', '', 'mariaDebt');
+      const mon = r.label.split(' ')[0];
+      const mdc = cell('Maria\'s debts covered, ' + mon, H.fmt(r.mariaDebt), '', '', '', 'mariaDebt');
       const bx = (dash.data('boxes').data || []).find((b) => b.section === 'nonneg' && /maria.*debt/i.test(b.name || ''));
       if (bx) H.taskify(mdc, { box: bx.id, month: r.month }, bx.amount, (v) => H.save((db) => db.doc('data/household/boxes/' + bx.id).update({ amount: v })));
-      cell('Kyle\'s debts covered', H.fmt(r.kyleDebt), r.payout ? 'Incl. ' + H.fmt(r.payout) + ' to pay out lenders' : r.kyleDebt ? '' : 'Paid off', '', '', 'kyleDebt');
+      cell('Kyle\'s debts covered, ' + mon, H.fmt(r.kyleDebt), r.payout ? 'Incl. ' + H.fmt(r.payout) + ' to pay out lenders' : r.kyleDebt ? '' : 'Paid off', '', '', 'kyleDebt');
       cell('Savings', H.fmt(r.saved), r.saved < r.planned ? 'Planned ' + H.fmt(r.planned) + ', only what\'s spare' : 'Into joint savings', 'sv', '', 'saved');
       cell('Left at month end', (r.left < 0 ? '−' : '') + H.fmt(Math.abs(r.left)), r.left < 0 ? 'Short' : 'Spare', '', r.left < 0 ? 'r' : 'g', 'left');
       cell('Place on credit card', H.fmt(r.credit), r.credit ? 'Covers the shortfall' : 'Nothing needed', 'cc', 'a', 'credit');
