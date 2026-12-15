@@ -125,6 +125,22 @@
 .hb .conf h3{margin:10px 0 8px;font-size:23px;font-weight:800;color:#1747b8}
 .hb .conf p{margin:0 0 12px;font-size:16.5px;line-height:1.5}
 .hb .conf .conf-ok{margin-top:6px;border:0;border-radius:12px;background:#1747b8;color:#fff;font:inherit;font-size:17px;font-weight:800;padding:13px 26px;cursor:pointer}
+.hb .phil{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-align:center;animation:pop .4s ease-out}
+.hb .phil h3{margin:0;font-size:22px;font-weight:800;letter-spacing:.02em}
+.hb .phil .psub{margin:-6px 0 0;font-size:15px;opacity:.9}
+.hb .philo{width:min(220px,50vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:bob 3s ease-in-out infinite}
+.hb .philo .pmouth{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.25)}
+.hb .phil.talk .philo .pmouth{animation:pyap .22s ease-in-out infinite alternate}
+@keyframes pyap{from{transform:scaleY(.2)}to{transform:scaleY(1.1)}}
+.hb .philo .parm{transform-box:fill-box;transform-origin:20% 100%}
+.hb .phil.talk .philo .parm{animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{50%{transform:rotate(-9deg)}}
+.hb .pcap{background:#fff;color:#1a1d27;border-radius:16px;padding:14px 18px;font-size:18px;font-weight:600;line-height:1.45;width:100%;min-height:78px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center}
+.hb .pcap .pnote{font-size:15px;font-weight:600;color:#5a6172}
+.hb .pbar{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.hb .pbar i{display:block;height:100%;width:0;background:#fff;transition:width .25s linear}
+.hb .pplay{border:0;border-radius:14px;background:#fff;color:#1747b8;font:inherit;font-size:18px;font-weight:800;padding:14px 26px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.hb .phil .pv{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .hb .intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .hb .intro-card{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
 .hb .monty{width:min(230px,52vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:bob 2.4s ease-in-out infinite}
@@ -276,7 +292,23 @@
   <button type="button" data-as="kyle">Kyle</button><button type="button" data-as="maria">Maria<span class="pushhere" aria-hidden="true">Push here</span></button>
   <span class="vcount" data-draw="task-count" data-source="tasks"></span>
   <button type="button" class="vnext" id="vnext">Next ›</button><button type="button" class="vmonty" id="vmonty" title="Watch Monty's intro again" aria-label="Watch Monty's intro again">🐶</button>
-</div><div class="intro" id="intro" hidden><div class="conf" id="intro-conf"><div class="lock">🔒</div><h3>Before we start</h3><p>Once you fill this in, it holds your real household finances. Treat it with care and share it only with people you trust.</p><button type="button" class="conf-ok" id="conf-ok">I understand →</button></div><div class="intro-card" id="intro-card"><svg class="monty" viewBox="0 0 240 250" role="img" aria-label="Monty the golden retriever, talking">
+</div><div class="intro" id="intro" hidden><div class="conf" id="intro-conf"><div class="lock">🔒</div><h3>Before we start</h3><p>Once you fill this in, it holds your real household finances. Treat it with care and share it only with people you trust.</p><button type="button" class="conf-ok" id="conf-ok">I understand →</button></div><div class="phil" id="intro-phil" hidden><h3>A word from the Philosopher</h3><svg class="philo" viewBox="0 0 240 260" role="img" aria-label="A cartoon philosopher, talking">
+<ellipse cx="120" cy="252" rx="78" ry="7" fill="rgba(0,0,0,.18)"/>
+<path d="M44 250 C46 196 70 168 120 166 C170 168 194 196 196 250 Z" fill="#f6f1e4" stroke="#d8cfb8" stroke-width="2"/>
+<path d="M78 180 C100 205 104 230 100 250 M150 172 C138 200 140 228 146 250 M120 178 C118 205 122 230 120 250" stroke="#d8cfb8" stroke-width="3" fill="none"/>
+<path d="M60 188 C90 176 150 196 186 214 L190 230 C150 210 100 196 58 206 Z" fill="#3b6fd8"/>
+<g class="parm"><path d="M176 210 C188 186 196 160 200 136" stroke="#f6f1e4" stroke-width="20" stroke-linecap="round" fill="none"/><g fill="#f2c9a0" stroke="#d9a57a" stroke-width="2"><rect x="186" y="104" width="7" height="22" rx="3.5" transform="rotate(-14 189 126)"/><rect x="194" y="99" width="7" height="26" rx="3.5" transform="rotate(-4 197 125)"/><rect x="202" y="99" width="7" height="26" rx="3.5" transform="rotate(5 205 125)"/><rect x="210" y="104" width="7" height="22" rx="3.5" transform="rotate(14 213 126)"/><rect x="178" y="118" width="7" height="18" rx="3.5" transform="rotate(-50 181 134)"/><ellipse cx="201" cy="130" rx="14" ry="12"/></g></g>
+<rect x="104" y="140" width="32" height="30" fill="#f2c9a0"/>
+<circle cx="120" cy="92" r="46" fill="#f2c9a0" stroke="#d9a57a" stroke-width="2"/>
+<ellipse cx="74" cy="98" rx="8" ry="12" fill="#f2c9a0" stroke="#d9a57a" stroke-width="2"/><ellipse cx="166" cy="98" rx="8" ry="12" fill="#f2c9a0" stroke="#d9a57a" stroke-width="2"/>
+<g fill="#4f9a45"><ellipse cx="80" cy="66" rx="10" ry="5" transform="rotate(-40 80 66)"/><ellipse cx="92" cy="54" rx="10" ry="5" transform="rotate(-25 92 54)"/><ellipse cx="106" cy="47" rx="10" ry="5" transform="rotate(-10 106 47)"/><ellipse cx="160" cy="66" rx="10" ry="5" transform="rotate(40 160 66)"/><ellipse cx="148" cy="54" rx="10" ry="5" transform="rotate(25 148 54)"/><ellipse cx="134" cy="47" rx="10" ry="5" transform="rotate(10 134 47)"/></g>
+<path d="M88 112 C80 146 98 176 120 180 C142 176 160 146 152 112 C146 124 134 128 120 128 C106 128 94 124 88 112 Z" fill="#fff" stroke="#e2e2e2" stroke-width="2"/>
+<ellipse class="pmouth" cx="120" cy="132" rx="11" ry="9" fill="#7a2e2e"/>
+<path d="M98 124 C108 116 116 118 120 124 C124 118 132 116 142 124 C134 130 126 128 120 126 C114 128 106 130 98 124 Z" fill="#fff" stroke="#ddd" stroke-width="1.5"/>
+<path d="M114 96 C112 108 110 114 116 116 L124 116 C130 114 128 108 126 96" fill="#e8b48a"/>
+<path d="M92 80 C100 72 110 72 114 78" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M126 78 C130 72 140 72 148 80" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path d="M96 90 C100 94 106 94 110 90" stroke="#3a2a20" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M130 90 C134 94 140 94 144 90" stroke="#3a2a20" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg><div class="pcap" id="pcap" aria-live="polite"><span class="pnote">Turn your sound on, then tap play.</span></div><div class="pbar"><i id="pbar"></i></div><button type="button" class="pplay" id="pplay">▶ Tap to listen</button><div class="intro-btns"><button type="button" class="iskip" id="phil-skip">Skip</button><button type="button" class="inext" id="phil-next" hidden>Meet Monty →</button></div></div><div class="intro-card" id="intro-card"><svg class="monty" viewBox="0 0 240 250" role="img" aria-label="Monty the golden retriever, talking">
   <ellipse cx="120" cy="238" rx="84" ry="9" fill="rgba(0,0,0,.15)"/>
   <g class="tail"><path d="M172 196 Q214 186 216 150 Q200 170 176 176" fill="#e9c98f"/><path d="M180 186 Q204 180 210 160" stroke="#f6e3bd" stroke-width="5" fill="none" stroke-linecap="round"/></g>
   <path d="M64 236 Q56 162 120 148 Q184 162 176 236Z" fill="#efd5a2"/>
@@ -858,10 +890,29 @@ dash.calc('projection', {
     box.classList.add('talk'); clearTimeout(talkT);
     talkT = setTimeout(() => box.classList.remove('talk'), Math.min(4200, 900 + lines[k].textContent.length * 28));
   };
-  const close = () => { try { localStorage.setItem('hb-intro-seen2', '1'); } catch (e) {} box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out', 'talk'); }, 600); };
+  const close = () => { const v = document.getElementById('pvoice'); if (v) { try { v.pause(); } catch (e) {} } try { localStorage.setItem('hb-intro-seen2', '1'); } catch (e) {} box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out', 'talk'); }, 600); };
   const conf = document.getElementById('intro-conf'), card = document.getElementById('intro-card');
-  const open = () => { box.hidden = false; box.classList.remove('out'); conf.hidden = false; card.hidden = true; };
-  document.getElementById('conf-ok').addEventListener('click', () => { conf.hidden = true; card.hidden = false; show(0); });
+  const open = () => { box.hidden = false; box.classList.remove('out'); conf.hidden = false; card.hidden = true; const ph = document.getElementById('intro-phil'); if (ph) ph.hidden = true; };
+  const phil = document.getElementById('intro-phil'), pv = document.getElementById('pvoice'), pcap = document.getElementById('pcap'), pbar = document.getElementById('pbar'), pplay = document.getElementById('pplay'), pnext = document.getElementById('phil-next');
+  // Captions: Kyle's script, timed in seconds (from pauses in the recording).
+  const CAPS = [];
+  const capAt = (t) => { let c = null; CAPS.forEach((x) => { if (t >= x.t) c = x.text; }); return c; };
+  const toMonty = () => { if (pv) { try { pv.pause(); } catch (e) {} } phil.classList.remove('talk'); phil.hidden = true; card.hidden = false; show(0); };
+  const toPhil = () => { conf.hidden = true; card.hidden = true; phil.hidden = false; pnext.hidden = true; pplay.hidden = false; pplay.textContent = '▶ Tap to listen'; pbar.style.width = '0'; if (pv) { try { pv.currentTime = 0; } catch (e) {} } };
+  pplay.addEventListener('click', () => {
+    if (!pv) return toMonty();
+    if (pv.paused) { const p = pv.play(); if (p && p.catch) p.catch(() => { pcap.innerHTML = '<span class="pnote">The recording would not play here. Tap Skip to carry on.</span>'; }); }
+    else pv.pause();
+  });
+  if (pv) {
+    pv.addEventListener('play', () => { phil.classList.add('talk'); pplay.textContent = '❚❚ Pause'; if (!CAPS.length) pcap.innerHTML = '<span class="pnote">🔊 Listening…</span>'; });
+    pv.addEventListener('pause', () => { phil.classList.remove('talk'); if (!pv.ended) pplay.textContent = '▶ Keep listening'; });
+    pv.addEventListener('timeupdate', () => { if (pv.duration) pbar.style.width = (100 * pv.currentTime / pv.duration) + '%'; const c = capAt(pv.currentTime); if (c && pcap.textContent !== c) pcap.textContent = c; });
+    pv.addEventListener('ended', () => { phil.classList.remove('talk'); pbar.style.width = '100%'; pplay.hidden = true; pnext.hidden = false; if (!CAPS.length) pcap.innerHTML = '<span class="pnote">Thanks for listening.</span>'; });
+  }
+  pnext.addEventListener('click', toMonty);
+  document.getElementById('phil-skip').addEventListener('click', toMonty);
+  document.getElementById('conf-ok').addEventListener('click', toMonty);
   next.addEventListener('click', () => { if (i >= lines.length - 1) close(); else show(i + 1); });
   skip.addEventListener('click', close);
   document.addEventListener('keydown', (e) => { if (!box.hidden && e.key === 'Escape') close(); });
