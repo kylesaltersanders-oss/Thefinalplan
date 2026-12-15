@@ -178,6 +178,10 @@
 .hb .dgift .gk{font-size:17px;font-weight:800;color:#1747b8;animation-delay:1.1s}
 .hb .dgift .gamt{font-size:36px;font-weight:800;color:#1a1d27;letter-spacing:-.01em;animation-delay:1.6s}
 .hb .dgift .gsub{font-size:14px;font-weight:600;color:#5a6172;animation-delay:2s}
+.hb .bang{transform-box:fill-box;transform-origin:center;animation:bangpop .7s cubic-bezier(.2,1.6,.4,1) both, bangwob 2.6s ease-in-out .8s infinite}
+@keyframes bangpop{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+@keyframes bangwob{50%{transform:rotate(-4deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.hb .bang{animation:none}}
 .hb .intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .hb .intro-card{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
 .hb .monty{width:min(230px,52vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:bob 2.4s ease-in-out infinite}
@@ -890,8 +894,28 @@ dash.calc('projection', {
       svg.append('text').attr('x', W - m.r).attr('y', y(last.savings) - 8).attr('text-anchor', 'end').style('fill', 'var(--violet)').style('font-weight', 700).text('Savings ' + k(last.savings));
     }
     svg.selectAll('text.m').data(p).join('text').attr('class', 'm').attr('x', (r) => x(r.month) + x.bandwidth() / 2).attr('y', Hh - 6).attr('text-anchor', 'middle').text((r, i) => (W > 420 || i % 2 === 0) ? r.label.slice(0, 3) : '');
-    const big = p.reduce((a, r) => r.income > a.income ? r : a, p[0]);
-    svg.append('text').attr('x', x(big.month) + x.bandwidth() / 2).attr('y', Math.max(12, y(big.income + big.possible) - 5)).attr('text-anchor', 'middle').style('fill', 'var(--fg)').style('font-weight', 700).text(k(big.income));
+    // Big commission months get a comic-style BANG burst beside the bar
+    const bangs = p.filter((r) => (r.commission || 0) >= 20000);
+    const placed = [];
+    bangs.forEach((r, bi) => {
+      const R = W < 420 ? 31 : 42, bw = x.bandwidth(), top = y(r.income + (r.possible || 0));
+      let cx, cy;
+      if (top - 2.1 * R > m.t) { cx = Math.max(m.l + R, Math.min(W - m.r - R, x(r.month) + bw / 2)); cy = top - R * 1.1; }
+      else { cx = Math.min(W - m.r - R, x(r.month) + bw + R * 0.9); cy = Math.max(m.t + R * 0.85, top + R * 0.6); }
+      placed.forEach(([px, py]) => { if (Math.hypot(cx - px, cy - py) < 2 * R) cy = Math.max(m.t + R, py - 2.05 * R); });
+      placed.forEach(([px, py]) => { if (Math.hypot(cx - px, cy - py) < 2 * R) cy = py + 2.05 * R; });
+      placed.push([cx, cy]);
+      const pts = d3.range(24).map((j) => { const a = (Math.PI * 2 * j) / 24 - Math.PI / 2, rr = j % 2 ? R * 0.68 : R * (j % 4 ? 0.95 : 1.08); return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; });
+      const g = svg.append('g').attr('class', 'bang').style('animation-delay', (0.15 * bi) + 's');
+      g.append('polygon').attr('points', pts.map((q) => q.join(',')).join(' ')).style('fill', '#ffd21f').style('stroke', '#e0242b').style('stroke-width', 3).style('stroke-linejoin', 'round');
+      g.append('text').attr('x', cx).attr('y', cy - R * 0.24).attr('text-anchor', 'middle').style('fill', '#e0242b').style('font-weight', 900).style('font-size', (R * 0.36) + 'px').style('letter-spacing', '.04em').text('BANG!');
+      g.append('text').attr('x', cx).attr('y', cy + R * 0.18).attr('text-anchor', 'middle').style('fill', '#1a1d27').style('font-weight', 900).style('font-size', (R * 0.42) + 'px').text(k(r.commission));
+      g.append('text').attr('x', cx).attr('y', cy + R * 0.48).attr('text-anchor', 'middle').style('fill', '#1a1d27').style('font-weight', 800).style('font-size', (R * 0.22) + 'px').text('commission');
+    });
+    if (!bangs.length) {
+      const big = p.reduce((a, r) => r.income > a.income ? r : a, p[0]);
+      svg.append('text').attr('x', x(big.month) + x.bandwidth() / 2).attr('y', Math.max(12, y(big.income + big.possible) - 5)).attr('text-anchor', 'middle').style('fill', 'var(--fg)').style('font-weight', 700).text(k(big.income));
+    }
     svg.selectAll('rect.hit').data(p).join('rect').attr('class', 'hit').attr('x', (r) => x(r.month) - x.step() * x.padding() / 2).attr('width', x.step()).attr('y', 0).attr('height', Hh).style('fill', 'transparent')
       .on('mousemove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.style('display', null).style('left', Math.min(px + 12, W - 210) + 'px').style('top', py + 'px').html('');
         tip.append('div').style('font-weight', 700).text(r.label);
