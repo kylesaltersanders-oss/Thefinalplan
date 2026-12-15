@@ -389,7 +389,7 @@ window.hb = {
   F: { week: 52 / 12, fortnight: 26 / 12, month: 1, year: 1 / 12 },
   tasks() { const t = dash.data('tasks'); return t.status === 'ok' ? t.data : []; },
   taskify(el, match, value, onSet) {
-    const t = window.hb.tasks().find((x) => x.status === 'open' && x.box === match.box && (x.field || 'amount') === (match.field || 'amount') && (x.month || null) === (match.month || null));
+    const t = window.hb.tasks().find((x) => x.status === 'open' && x.box === match.box && (x.field || 'amount') === (match.field || 'amount') && (x.place === 'tile' ? !!match.tile : (x.month || null) === (match.month || null)));
     if (!t) return;
     const H = window.hb, mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     el.classList.add('task', 'open'); el.dataset.person = t.person; el.dataset.task = t.id;
@@ -530,7 +530,7 @@ dash.calc('projection', {
     t.append(removeBtn(b), nameInput(b), amountRow(b, {}));
     const s = mk('div', 's'); s.textContent = (b.freq && b.freq !== 'month' ? H.fmt(per(b)) + ' a month · ' : '') + (b.note || ''); t.appendChild(s);
     if (b.endsAfter) t.appendChild(mk('div', 'ends', 'Stops after ' + b.endsAfter));
-    H.taskify(t, { box: b.id }, b.amount, (v) => upd(b.id, { amount: v }));
+    H.taskify(t, { box: b.id, tile: true }, b.amount, (v) => upd(b.id, { amount: v }));
     return t;
   }
   const addBtn = (text, row) => { const a = mk('button', 'add', text); a.type = 'button'; a.addEventListener('click', () => H.save((db) => db.collection('data/household/boxes').add({ amount: 0, note: '', freq: 'month', order: Date.now(), ...row }))); return a; };
