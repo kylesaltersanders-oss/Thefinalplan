@@ -7,7 +7,7 @@ Open `index.html` in a browser, or view it on GitHub Pages. Click any name or am
 ## What's on the page
 
 - **Our Way:** joint savings deposits as bars, the savings balance as a line, and rewards as stars with picture tiles.
-- **This month:** money in, non-negotiables, free money, what's left at month end, and how much to put on the credit card if you come up short.
+- **Next 6 months:** a row per month with money in, non-negotiables, each side, savings, what's left, and how much to put on the credit card if you come up short.
 - **Money in vs expenses:** income by source each month against planned expenses.
 - **Non-negotiables, joint savings, money in, each side, the year ahead, one-offs and month by month.**
 

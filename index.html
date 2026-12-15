@@ -73,6 +73,17 @@
 .hb{--star:#e8a200}
 .hb h2.fancy{font-family:"Snell Roundhand","Segoe Script","Brush Script MT","Apple Chancery",cursive;font-size:40px;font-weight:700;text-transform:none;letter-spacing:0;line-height:1.1;margin:14px 0 6px;background:linear-gradient(90deg,#1747b8,#2f7cf6 55%,#4cc3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hb .chart:has(svg){min-height:0}
+.hb .mrow{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.hb .mrow.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.hb .mrow .ml{font-size:15px;font-weight:700;margin-bottom:6px}
+.hb .mrow .ml span{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-left:8px}
+.hb .mcells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:6px}
+.hb .mc{background:var(--input);border-radius:6px;padding:7px 9px}
+.hb .mc .k{font-size:10.5px;font-weight:600;color:var(--fg);text-transform:uppercase;letter-spacing:.05em}
+.hb .mc .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.hb .mc .s{font-size:11px;color:var(--dim)}
+.hb .mc.cc{background:var(--amber-bg)}
+.hb .mc.sv{background:rgba(124,77,219,.08)}
 .hb .panel{background:var(--hover);border:1px solid var(--border);border-radius:10px;padding:2px 14px 14px;margin-top:22px}
 .hb .panel h2{margin-top:12px}
 .hb #sv-top{margin-bottom:12px;max-width:340px}
@@ -147,14 +158,10 @@
 <div class="key" data-draw="ourway-key" data-source="milestones"></div>
 </section>
 
-<section class="panel"><h2>This month</h2>
-<div class="tiles" id="top">
-  <div class="tile" id="t-in" data-embeddable><div class="k">Money in</div><div class="v dash-skeleton" data-draw="t-in" data-source="totals" data-field="income" data-row="0">—</div><div class="s">Salary, normal commission, Maria</div></div>
-  <div class="tile" id="t-nn" data-embeddable><div class="k">Non-negotiables</div><div class="v dash-skeleton" data-draw="t-nn" data-source="totals" data-field="nonneg" data-row="0">—</div><div class="s">Bills and both debts, paid first</div></div>
-  <div class="tile" id="t-free" data-embeddable><div class="k">Free money</div><div class="v dash-skeleton" data-draw="t-free" data-source="totals" data-field="free" data-row="0">—</div><div class="s">After non-negotiables</div></div>
-  <div class="tile cur" id="t-left" data-embeddable><div class="k">Left at month end</div><div class="v dash-skeleton" data-draw="t-left" data-source="totals" data-field="left" data-row="0">—</div><div class="s" data-draw="t-left-s">—</div></div>
-  <div class="tile" id="t-cc" data-embeddable><div class="k">Place on credit card</div><div class="v a" data-draw="t-cc" data-source="totals" data-field="left" data-row="0">—</div><div class="s" data-draw="t-cc-s">—</div></div>
-</div></section>
+<section class="panel" id="next6"><h2>Month by month, next 6 months</h2>
+<p class="note">Each row is one month: what comes in, what goes out to non-negotiables, each side and joint savings, and what's left. If a month comes up short, the last box is what goes on the credit card.</p>
+<div class="mrows" data-draw="month-rows" data-source="months6"></div>
+</section>
 
 <h2>Money in vs expenses, 2027</h2>
 <p class="note">Bars are money in each month: Kyle's salary, Kyle's commission on the dates it is paid, and Maria's coaching income once she starts. The red line is planned expenses (non-negotiables plus both sides); the purple line is the joint savings balance. Commission comes from the payments you list (none yet).</p>
@@ -242,6 +249,35 @@ dash.calc('totals', {
     const sum = (s) => boxes.filter((b) => b.section === s && !(b.endsAfter && now > b.endsAfter)).reduce((t, b) => t + (Number(b.amount) || 0) * (F[b.freq] ?? 1), 0);
     const income = sum('income'), nonneg = sum('nonneg'), kyle = sum('kyle'), maria = sum('maria');
     return [{ income, nonneg, free: income - nonneg, kyle, maria, left: income - nonneg - kyle - maria }];
+  },
+});
+
+dash.calc('months6', {
+  title: 'Next 6 months, one row per month',
+  description: 'From the current month: money in (salary, commission paid that month, Maria), non-negotiables (plus any ticked one-offs that month), each side, the joint savings deposit, what is left (money in minus all of those) and the shortfall to put on the credit card.',
+  inputs: ['boxes', 'events', 'commission', 'savings'],
+  fn: (boxes, events, commission, savings) => {
+    const F = { week: 52 / 12, fortnight: 26 / 12, month: 1, year: 1 / 12 };
+    const mon = (b, m) => (b.endsAfter && m > b.endsAfter) ? 0 : (Number(b.amount) || 0) * (F[b.freq] ?? 1);
+    const d = new Date(), out = [];
+    for (let i = 0; i < 6; i++) {
+      const dt = new Date(d.getFullYear(), d.getMonth() + i, 1);
+      const m = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+      const inc = boxes.filter((b) => b.section === 'income');
+      const salary = inc.filter((b) => b.kind !== 'commission' && !b.coachFrom).reduce((t, b) => t + mon(b, m), 0);
+      const commissionIn = (commission || []).filter((c) => (c.date || '').slice(0, 7) === m && c.status !== 'possible').reduce((t, c) => t + (Number(c.net) || 0), 0);
+      const maria = inc.filter((b) => b.coachFrom).reduce((t, b) => t + (m >= b.coachFrom ? (Number(b.coachAmount) || 0) : (Number(b.amount) || 0)), 0);
+      const income = salary + commissionIn + maria;
+      const oneoff = (events || []).filter((e) => e.include && e.month === m).reduce((t, e) => t + (Number(e.amount) || 0), 0);
+      const nonneg = boxes.filter((b) => b.section === 'nonneg').reduce((t, b) => t + mon(b, m), 0) - Math.min(0, oneoff);
+      const extraIn = Math.max(0, oneoff);
+      const kyle = boxes.filter((b) => b.section === 'kyle').reduce((t, b) => t + mon(b, m), 0);
+      const mariaSide = boxes.filter((b) => b.section === 'maria').reduce((t, b) => t + mon(b, m), 0);
+      const saved = (savings || []).filter((x) => x.month === m).reduce((t, x) => t + (Number(x.amount) || 0), 0);
+      const left = income + extraIn - nonneg - kyle - mariaSide - saved;
+      out.push({ month: m, label: dt.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }), income: income + extraIn, commission: commissionIn, nonneg, oneoff, maria: mariaSide, kyle, saved, left, credit: Math.max(0, -left) });
+    }
+    return out;
   },
 });
 
@@ -370,6 +406,25 @@ dash.calc('projection', {
     el.classList.toggle('r', !!r && r[field] < 0); el.classList.toggle('g', !!r && r[field] >= 0);
   });
   one('a-jan', '2027-01', 'balance'); one('a-mo', '2027-02', 'net'); one('a-dec', '2027-12', 'balance');
+
+  dash.draw('month-rows', (el) => {
+    const t = dash.data('months6'); el.replaceChildren();
+    if (t.status !== 'ok') { el.textContent = t.status === 'error' ? 'These months didn\'t load.' : '—'; return; }
+    t.data.forEach((r, i) => {
+      const row = mk('div', 'mrow' + (i === 0 ? ' cur' : '')); row.dataset.source = 'months6'; row.dataset.where = 'month=' + r.month;
+      const ml = mk('div', 'ml', r.label); if (i === 0) ml.appendChild(mk('span', null, 'This month')); row.appendChild(ml);
+      const cells = mk('div', 'mcells');
+      const cell = (k, v, sub, cls, vcls, field) => { const c = mk('div', 'mc' + (cls ? ' ' + cls : '')); c.append(mk('div', 'k', k)); const vv = mk('div', 'v' + (vcls ? ' ' + vcls : ''), v); vv.dataset.source = 'months6'; vv.dataset.field = field; vv.dataset.where = 'month=' + r.month; c.appendChild(vv); if (sub) c.append(mk('div', 's', sub)); cells.appendChild(c); };
+      cell('Money in', H.fmt(r.income), r.commission ? 'Incl. ' + H.fmt(r.commission) + ' commission' : 'No commission paid', '', '', 'income');
+      cell('Non-negotiables', H.fmt(r.nonneg), r.oneoff < 0 ? 'Incl. ' + H.fmt(-r.oneoff) + ' one-off' : '', '', '', 'nonneg');
+      cell('Maria', H.fmt(r.maria), '', '', '', 'maria');
+      cell('Kyle', H.fmt(r.kyle), '', '', '', 'kyle');
+      cell('Savings', H.fmt(r.saved), 'Into joint savings', 'sv', '', 'saved');
+      cell('Left at month end', (r.left < 0 ? '−' : '') + H.fmt(Math.abs(r.left)), r.left < 0 ? 'Short' : 'Spare', '', r.left < 0 ? 'r' : 'g', 'left');
+      cell('Place on credit card', H.fmt(r.credit), r.credit ? 'Covers the shortfall' : 'Nothing needed', 'cc', 'a', 'credit');
+      row.appendChild(cells); el.appendChild(row);
+    });
+  });
 
   const svDocs = () => { const t = dash.data('savings'); return t.status === 'ok' ? t.data : null; };
   const msOk = () => { const t = dash.data('milestones'); return t.status === 'ok' ? t.data.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')) : []; };
