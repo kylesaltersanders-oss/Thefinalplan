@@ -9,6 +9,7 @@ Open `index.html` in a browser, or view it on GitHub Pages. Click any name or am
 - **Our Way:** joint savings deposits as bars, the savings balance as a line, and rewards as stars with picture tiles.
 - **Next 6 months:** a row per month with money in, non-negotiables, each side, savings, what's left, and how much to put on the credit card if you come up short.
 - **Money in vs expenses:** income by source each month against planned expenses.
+- **Kyle / Maria toggle (top right):** shows how many numbers that person has left to check. Their tiles glow; tick to confirm or cross to type the right amount, and it moves to the next one.
 - **Non-negotiables, joint savings, money in, each side, the year ahead, one-offs and month by month.**
 
 The figures in this repository are blank on purpose, because the repository is public.
