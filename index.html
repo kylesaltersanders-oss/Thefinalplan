@@ -85,7 +85,7 @@
 .hb .mrow .mfoot{font-size:11.5px;color:var(--dim);margin-top:6px}
 .hb .mc.cc{background:var(--amber-bg)}
 .hb .mc.sv{background:rgba(124,77,219,.08)}
-.hb .viewer{position:fixed;top:10px;right:12px;z-index:20;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.12);font-size:13px}
+.hb .viewer{position:fixed;top:10px;right:12px;z-index:20;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px;box-shadow:0 4px 16px rgba(0,0,0,.12);font-size:15px}
 .hb .viewer button{border:0;background:transparent;color:var(--dim);font:inherit;font-weight:600;padding:5px 12px;border-radius:999px;cursor:pointer}
 .hb .viewer button[aria-pressed="true"]{background:#2f6fe0;color:#fff}
 .hb .viewer .vcount{font-weight:700;color:var(--fg);padding:0 6px;white-space:nowrap}
@@ -97,6 +97,23 @@
 .hb:not(.has-todo) .viewer .vnext{display:none}
 .hb header{padding-right:210px}
 @media (max-width:600px){.hb header{padding-right:0;padding-top:56px}}
+.hb .tbanner{display:none;margin-top:18px;border-radius:12px;padding:20px 22px;color:#fff;background:linear-gradient(120deg,#1747b8,#2f7cf6 60%,#4cc3ff);box-shadow:0 8px 28px rgba(47,111,224,.35)}
+.hb.as-kyle .tbanner[data-person="kyle"], .hb.as-maria .tbanner[data-person="maria"]{display:block}
+.hb .tbanner h3{margin:0;font-size:24px;font-weight:800;line-height:1.2}
+.hb .tbanner p{margin:6px 0 14px;font-size:14.5px;opacity:.95;max-width:60ch}
+.hb .tbanner .prog{height:8px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden;margin-bottom:14px;max-width:420px}
+.hb .tbanner .prog span{display:block;height:100%;background:#fff}
+.hb .tbanner button{border:0;border-radius:10px;background:#fff;color:#1747b8;font:inherit;font-size:16px;font-weight:800;padding:12px 22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.hb .tbanner.done{background:linear-gradient(120deg,#0f8a57,#16a366)}
+.hb .tbar{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:30;background:#1747b8;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px rgba(0,0,0,.25);align-items:center;gap:12px;font-size:14px;font-weight:700;white-space:nowrap}
+.hb.as-kyle.todo-kyle .tbar, .hb.as-maria.todo-maria .tbar{display:flex}
+.hb .tbar .tb{display:none}
+.hb.as-kyle .tbar .tb[data-person="kyle"], .hb.as-maria .tbar .tb[data-person="maria"]{display:inline}
+.hb .tbar button{border:0;border-radius:999px;background:#fff;color:#1747b8;font:inherit;font-weight:800;padding:8px 16px;cursor:pointer}
+.hb .tq .step{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#2f6fe0;border-radius:4px;padding:2px 7px;margin-bottom:6px}
+.hb .tq .tqq{font-size:14px!important}
+.hb .tq button{min-height:40px;font-size:14px!important}
+@media (max-width:760px){.hb.as-kyle .mcells .task.open[data-person="kyle"], .hb.as-maria .mcells .task.open[data-person="maria"]{grid-column:1/-1}}
 .hb .task .tq{display:none}
 .hb.as-kyle .task.open[data-person="kyle"], .hb.as-maria .task.open[data-person="maria"]{position:relative;box-shadow:0 0 0 3px #2f6fe0,0 0 22px 6px rgba(47,111,224,.45);animation:halo 1.8s ease-in-out infinite;z-index:1}
 .hb.as-kyle .task.open[data-person="kyle"] .tq, .hb.as-maria .task.open[data-person="maria"] .tq{display:block}
@@ -184,11 +201,13 @@
   <button type="button" data-as="kyle">Kyle</button><button type="button" data-as="maria">Maria</button>
   <span class="vcount" data-draw="task-count" data-source="tasks"></span>
   <button type="button" class="vnext" id="vnext">Next ›</button>
-</div><div class="wrap">
+</div><div class="tbar" data-draw="task-bar" data-source="tasks"></div><div class="wrap">
 <header>
   <h1>Household money flow</h1>
   <div class="meta">Kyle &amp; Maria &middot; All amounts per month, after tax &middot; Everything saves as you type &middot; Figures are saved only in this browser</div>
 </header>
+
+<div class="tbanner-wrap" data-draw="task-banner" data-source="tasks"></div>
 
 <section class="panel" id="ourway"><h2 class="fancy">Our Way</h2>
 <p class="note">Bars are what we put into joint savings each month. The line is the savings balance, and the stars are our rewards along the way.</p>
@@ -271,7 +290,8 @@ window.hb = {
     if (!t) return;
     const H = window.hb, mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     el.classList.add('task', 'open'); el.dataset.person = t.person; el.dataset.task = t.id;
-    const q = mk('div', 'tq'); q.appendChild(mk('div', 'tqq', t.q || 'Is this right?'));
+    const all = window.hb.tasks().filter((x) => x.person === t.person).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const q = mk('div', 'tq'); q.appendChild(mk('div', 'step', 'Step ' + (all.indexOf(t) + 1) + ' of ' + all.length)); q.appendChild(mk('div', 'tqq', t.q || 'Is this right?'));
     const b = mk('div', 'tqb'); const yes = mk('button', 'yes', '✓ Yes'); const no = mk('button', 'no', '✗ Change'); yes.type = no.type = 'button'; b.append(yes, no); q.appendChild(b);
     const fix = mk('div', 'tqf'); fix.hidden = true; fix.appendChild(mk('div', null, 'Type the right amount'));
     const done = (patch) => H.save((db) => db.doc('data/household/tasks/' + t.id).update({ ...patch, doneAt: new Date().toISOString() })).then(() => setTimeout(() => H.next && H.next(), 500));
@@ -465,6 +485,29 @@ dash.calc('projection', {
   });
   one('a-jan', '2027-01', 'balance'); one('a-mo', '2027-02', 'net'); one('a-dec', '2027-12', 'balance');
 
+  const NAMES = { kyle: 'Kyle', maria: 'Maria' };
+  dash.draw('task-banner', (el) => {
+    const ts = H.tasks(); el.replaceChildren();
+    ['kyle', 'maria'].forEach((p) => {
+      const mine = ts.filter((t) => t.person === p); if (!mine.length) return;
+      const open = mine.filter((t) => t.status === 'open').length, done = mine.length - open;
+      const b = mk('div', 'tbanner' + (open ? '' : ' done')); b.dataset.person = p;
+      if (open) {
+        b.append(mk('h3', null, 'Hi ' + NAMES[p] + '! You have ' + open + (open === 1 ? ' number' : ' numbers') + ' to check'));
+        b.append(mk('p', null, 'It takes about a minute. Each one glows blue: tap ✓ Yes if it\'s right, or ✗ Change to type the right amount, and you\'ll jump straight to the next.'));
+        const pr = mk('div', 'prog'); const sp = mk('span'); sp.style.width = Math.round(done / mine.length * 100) + '%'; pr.appendChild(sp); b.appendChild(pr);
+        const go = mk('button', null, done ? 'Keep going →' : 'Start checking →'); go.type = 'button'; go.addEventListener('click', () => H.next && H.next()); b.appendChild(go);
+      } else {
+        b.append(mk('h3', null, 'All done, ' + NAMES[p] + '! ✓'), mk('p', null, 'Every number is checked. Thank you!'));
+      }
+      el.appendChild(b);
+    });
+  });
+  dash.draw('task-bar', (el) => {
+    const ts = H.tasks(); el.replaceChildren();
+    ['kyle', 'maria'].forEach((p) => { const n = ts.filter((t) => t.person === p && t.status === 'open').length; const sp = mk('span', 'tb', n + ' left to check'); sp.dataset.person = p; el.appendChild(sp); });
+    const nx = mk('button', null, 'Next →'); nx.type = 'button'; nx.addEventListener('click', () => H.next && H.next()); el.appendChild(nx);
+  });
   dash.draw('task-count', (el) => {
     const ts = H.tasks(); el.replaceChildren();
     ['kyle', 'maria'].forEach((p) => {
@@ -681,7 +724,7 @@ dash.calc('projection', {
     refresh();
   };
   const who = () => root.classList.contains('as-maria') ? 'maria' : 'kyle';
-  const refresh = () => { const n = H.tasks().filter((t) => t.person === who() && t.status === 'open').length; root.classList.toggle('has-todo', n > 0); };
+  const refresh = () => { const ts = H.tasks(); ['kyle', 'maria'].forEach((p) => root.classList.toggle('todo-' + p, ts.some((t) => t.person === p && t.status === 'open'))); root.classList.toggle('has-todo', root.classList.contains('todo-' + who())); };
   H.next = () => {
     refresh();
     const el = document.querySelector('.task.open[data-person="' + who() + '"]');
@@ -689,7 +732,7 @@ dash.calc('projection', {
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900);
   };
-  document.querySelectorAll('#viewer [data-as]').forEach((b) => b.addEventListener('click', () => { set(b.dataset.as); setTimeout(H.next, 150); }));
+  document.querySelectorAll('#viewer [data-as]').forEach((b) => b.addEventListener('click', () => { set(b.dataset.as); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
   document.getElementById('vnext').addEventListener('click', () => H.next());
   let saved = 'kyle'; try { saved = localStorage.getItem('hb-viewer') || 'kyle'; } catch (e) {}
   set(saved);
