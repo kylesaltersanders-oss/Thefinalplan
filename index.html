@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household money flow</title>
+<style>
+:root{--color-fg:#1f1e1d;--color-fg-muted:#6b6862;--color-bg:#ffffff;--color-panel:#faf9f7;--color-border-line:#e3e0da;--color-ok:#2f7d4f;--color-warn:#b5651d;--color-bad:#b3261e;
+--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:20px;--cds-font-size-title:32px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:32px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-radius:12px}
+@media (prefers-color-scheme: dark){:root{--color-fg:#ecebe8;--color-fg-muted:#a3a09a;--color-bg:#1c1b1a;--color-panel:#262523;--color-border-line:#3a3835;--color-ok:#6cc08b;--color-warn:#e0a060;--color-bad:#f08a80}}
+body{margin:0;padding:24px 16px;background:var(--color-bg)}
+.mf .toolbar{display:flex;gap:8px;justify-content:center;margin-top:24px}
+.mf .toolbar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+
+.mf{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;align-items:center;max-width:1000px;margin:0 auto}
+.mf h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0;text-align:center}
+.mf .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 var(--cds-gap-lg);text-align:center}
+.mf .tier{width:100%;display:flex;flex-direction:column;align-items:center}
+.mf .lbl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--cds-gap-sm);text-align:center}
+.mf .drip{width:2px;height:28px;background:var(--color-border-line);margin:var(--cds-gap-xs) auto var(--cds-gap-sm);position:relative}
+.mf .drip::after{content:"";position:absolute;left:-5px;bottom:-8px;border:6px solid transparent;border-top-color:var(--color-border-line)}
+.mf .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);box-sizing:border-box}
+.mf .pool, .mf .free{width:min(460px,100%);text-align:center}
+.mf .big{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin-top:var(--cds-gap-sm)}
+.mf .lines{display:flex;flex-direction:column;gap:var(--cds-gap-md);margin-top:var(--cds-gap-md);text-align:left}
+.mf .line{display:flex;gap:var(--cds-gap-md);align-items:center;justify-content:space-between}
+.mf .line .who{font-weight:var(--cds-font-weight-medium)}
+.mf .tba{color:var(--color-warn);font-size:var(--cds-font-size-caption)}
+.mf .boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md);width:100%}
+.mf .box{display:flex;flex-direction:column;gap:var(--cds-gap-xs);position:relative;padding:var(--cds-pad-md)}
+.mf .nm{font:inherit;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);color:var(--color-fg);background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 4px;margin-left:-5px;width:calc(100% - 24px)}
+.mf .nm:hover, .mf .nm:focus{border-color:var(--color-border-line)}
+.mf .amtw{display:flex;align-items:baseline;gap:4px}
+.mf .amtw span{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-heading);color:var(--color-fg-muted)}
+.mf .amt{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-heading);font-variant-numeric:tabular-nums;color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:6px;padding:2px 6px;width:100%;min-width:0;box-sizing:border-box}
+.mf .per{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.mf .box.empty .amt{border-color:var(--color-warn)}
+.mf .rm{position:absolute;top:6px;right:6px;background:transparent;border:1px solid transparent;color:var(--color-fg-muted);cursor:pointer;font-size:12px;padding:1px 6px;border-radius:6px}
+.mf .rm.arm{color:var(--color-bad);border-color:var(--color-bad);font-size:11px;background:var(--color-panel)}
+.mf .add{background:transparent;border:1px dashed var(--color-border-line);border-radius:var(--cds-radius);color:var(--color-fg-muted);font:inherit;font-size:var(--cds-font-size-caption);cursor:pointer;padding:var(--cds-pad-md);min-height:70px}
+.mf .add:hover{color:var(--color-fg);border-color:var(--color-fg-muted)}
+.mf .free{border-width:2px}
+.mf .good{color:var(--color-ok)} .mf .bad{color:var(--color-bad)}
+.mf .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg);width:100%}
+.mf .side{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.mf .side h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0;display:flex;justify-content:space-between;align-items:baseline}
+.mf .side h2 .tot{font-family:var(--font-anthropic-serif);font-weight:400;font-variant-numeric:tabular-nums}
+.mf .side .boxes{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.mf .msg{font-size:var(--cds-font-size-caption);color:var(--color-bad);text-align:center;margin-top:var(--cds-gap-md)}
+
+</style>
+</head>
+<body>
+
+
+<div class="mf">
+  <h1>Household money flow</h1>
+  <p class="sub">All amounts are per month. Click any name or amount to change it; it saves straight away.</p>
+
+  <div class="tier" id="income">
+    <div class="card pool" id="income-box">
+      <div class="lbl">Money in</div>
+      <div class="lines" data-draw="income-lines"></div>
+      <div class="big" data-draw="income-total">—</div>
+      <div class="per">total coming in</div>
+    </div>
+  </div>
+
+  <div class="drip"></div>
+
+  <div class="tier" id="nonneg">
+    <div class="lbl">Non-negotiables, paid first: <b data-draw="nonneg-total">—</b></div>
+    <div class="boxes" data-draw="nonneg-boxes"></div>
+  </div>
+
+  <div class="drip"></div>
+
+  <div class="tier" id="free">
+    <div class="card free">
+      <div class="lbl">Free money left over</div>
+      <div class="big" data-draw="free-total">—</div>
+      <div class="per">after non-negotiables</div>
+    </div>
+  </div>
+
+  <div class="drip"></div>
+
+  <div class="sides" id="sides">
+    <div class="side card" id="kyle">
+      <h2>Kyle <span class="tot" data-draw="kyle-total">—</span></h2>
+      <div class="boxes" data-draw="kyle-boxes"></div>
+    </div>
+    <div class="side card" id="maria">
+      <h2>Maria <span class="tot" data-draw="maria-total">—</span></h2>
+      <div class="boxes" data-draw="maria-boxes"></div>
+    </div>
+  </div>
+
+  <div class="drip"></div>
+
+  <div class="tier" id="left">
+    <div class="card free">
+      <div class="lbl">Left at the end of the month</div>
+      <div class="big" data-draw="left-total">—</div>
+      <div class="per">after both sides</div>
+    </div>
+  </div>
+
+  <div class="toolbar"><button type="button" id="reset">Reset to starter figures</button></div>
+  <p class="msg" id="unsaved" hidden>That wasn't saved. Your browser blocked saving (local storage).</p>
+</div>
+
+
+<script>
+// Household money flow: income drips through non-negotiables, then each person's side.
+// Figures are saved in this browser (localStorage). All amounts are per month.
+(function () {
+  const KEY = 'household-money-flow-v1';
+  const STARTER = [
+    { id: 'b01', section: 'income', name: 'Kyle', amount: 0, note: 'Take-home pay' },
+    { id: 'b02', section: 'income', name: 'Maria', amount: null, note: 'TBA' },
+    { id: 'b03', section: 'nonneg', name: 'Rent', amount: 0, note: '' },
+    { id: 'b04', section: 'nonneg', name: 'Internet', amount: 0, note: '' },
+    { id: 'b05', section: 'nonneg', name: 'Insurance', amount: 0, note: '' },
+    { id: 'b06', section: 'nonneg', name: 'Childcare', amount: 0, note: '' },
+    { id: 'b07', section: 'kyle', name: 'Car', amount: 0, note: '' },
+    { id: 'b08', section: 'kyle', name: 'Debts', amount: 0, note: 'per month in repayments' },
+    { id: 'b09', section: 'kyle', name: 'Pocket money', amount: 0, note: '' },
+    { id: 'b10', section: 'maria', name: 'Mortgages & expenses', amount: 0, note: '' },
+    { id: 'b11', section: 'maria', name: 'Pocket money', amount: 0, note: '' },
+  ].map((b, i) => ({ ...b, order: i + 1 }));
+
+  let boxes;
+  try { boxes = JSON.parse(localStorage.getItem(KEY)) || STARTER.map((b) => ({ ...b })); } catch (e) { boxes = STARTER.map((b) => ({ ...b })); }
+  const fmt = (v) => (v == null || isNaN(v)) ? '—' : '$' + Math.round(v).toLocaleString('en-AU');
+  const persist = () => { let ok = true; try { localStorage.setItem(KEY, JSON.stringify(boxes)); } catch (e) { ok = false; } document.getElementById('unsaved').hidden = ok; };
+  const q = (name) => document.querySelector('[data-draw="' + name + '"]');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const upd = (id, patch) => { boxes = boxes.map((b) => b.id === id ? { ...b, ...patch } : b); persist(); render(); };
+
+  function totals() {
+    const sum = (s) => boxes.filter((b) => b.section === s).reduce((t, b) => t + (Number(b.amount) || 0), 0);
+    const income = sum('income'), nonneg = sum('nonneg'), kyle = sum('kyle'), maria = sum('maria');
+    return { income, nonneg, free: income - nonneg, kyle, maria, left: income - nonneg - kyle - maria };
+  }
+
+  function amountInput(b, placeholder, allowBlank) {
+    const w = el('div', 'amtw'); const i = el('input', 'amt');
+    i.type = 'number'; i.min = '0'; i.step = '1'; i.placeholder = placeholder;
+    i.value = allowBlank ? (b.amount ?? '') : (Number(b.amount) ? b.amount : '');
+    i.setAttribute('aria-label', b.name + ' per month');
+    i.addEventListener('change', () => upd(b.id, { amount: i.value === '' ? (allowBlank ? null : 0) : Number(i.value) }));
+    w.append(el('span', null, '$'), i); return w;
+  }
+
+  function drawIncome() {
+    const c = q('income-lines'); c.replaceChildren();
+    boxes.filter((b) => b.section === 'income').sort((a, b) => a.order - b.order).forEach((b) => {
+      const line = el('div', 'line'); const left = el('div');
+      left.appendChild(el('div', 'who', b.name));
+      if (b.note) left.appendChild(el('div', b.amount ? 'per' : 'tba', b.note));
+      const w = amountInput(b, 'TBA', true); w.style.flex = '0 0 150px';
+      line.append(left, w); c.appendChild(line);
+    });
+  }
+
+  function drawBoxes(name, section) {
+    const c = q(name); c.replaceChildren();
+    boxes.filter((b) => b.section === section).sort((a, b) => a.order - b.order).forEach((b) => {
+      const box = el('div', 'card box' + (Number(b.amount) ? '' : ' empty'));
+      const nm = el('input', 'nm'); nm.value = b.name; nm.setAttribute('aria-label', 'Name');
+      nm.addEventListener('change', () => upd(b.id, { name: nm.value.trim() || b.name }));
+      const x = el('button', 'rm', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + b.name);
+      x.addEventListener('click', () => {
+        if (!x.classList.contains('arm')) { x.classList.add('arm'); x.textContent = 'Remove?'; setTimeout(() => { x.classList.remove('arm'); x.textContent = '✕'; }, 4000); return; }
+        boxes = boxes.filter((o) => o.id !== b.id); persist(); render();
+      });
+      box.append(x, nm, amountInput(b, '0', false), el('div', 'per', b.note || 'per month'));
+      c.appendChild(box);
+    });
+    const add = el('button', 'add', '+ Add a box'); add.type = 'button';
+    add.addEventListener('click', () => { boxes.push({ id: 'b' + Date.now(), section, name: 'New item', amount: 0, note: '', order: Date.now() }); persist(); render(); });
+    c.appendChild(add);
+  }
+
+  function render() {
+    drawIncome(); drawBoxes('nonneg-boxes', 'nonneg'); drawBoxes('kyle-boxes', 'kyle'); drawBoxes('maria-boxes', 'maria');
+    const t = totals();
+    [['income-total', 'income'], ['nonneg-total', 'nonneg'], ['free-total', 'free', 1], ['kyle-total', 'kyle'], ['maria-total', 'maria'], ['left-total', 'left', 1]].forEach(([n, f, signed]) => {
+      const e = q(n); e.textContent = fmt(t[f]);
+      if (signed) { e.classList.toggle('bad', t[f] < 0); e.classList.toggle('good', t[f] >= 0); }
+    });
+  }
+
+  document.getElementById('reset').addEventListener('click', (ev) => {
+    const b = ev.currentTarget;
+    if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Click again to reset'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'Reset to starter figures'; }, 4000); return; }
+    boxes = STARTER.map((o) => ({ ...o })); persist(); render(); b.dataset.arm = ''; b.textContent = 'Reset to starter figures';
+  });
+  render();
+})();
+</script>
+</body>
+</html>
