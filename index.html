@@ -141,6 +141,28 @@
 .hb .pbar i{display:block;height:100%;width:0;background:#fff;transition:width .25s linear}
 .hb .pplay{border:0;border-radius:14px;background:#fff;color:#1747b8;font:inherit;font-size:18px;font-weight:800;padding:14px 26px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .hb .phil .pv{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.hb .dock{position:fixed;left:12px;bottom:14px;z-index:40;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;transition:bottom .3s}
+.hb .dock[hidden], .hb .dock [hidden]{display:none!important}
+.hb.as-kyle.todo-kyle .dock, .hb.as-maria.todo-maria .dock{bottom:78px}
+.hb .dock > *{pointer-events:auto}
+.hb .dmonty{border:0;background:transparent;padding:0;cursor:pointer;width:84px;animation:dockin .6s cubic-bezier(.2,1.4,.4,1)}
+.hb .dock .monty{width:84px;height:auto;animation:bob 2.4s ease-in-out infinite}
+.hb .dock.talk .monty .jaw{animation:yap .26s ease-in-out infinite alternate}
+.hb .dock.talk .monty .head{animation:nod .44s ease-in-out infinite}
+@keyframes dockin{from{transform:translate(40vw,-40vh) scale(2.6);opacity:.2}to{transform:none;opacity:1}}
+.hb .dbub{position:relative;width:min(340px,calc(100vw - 24px));background:#fff;color:#1a1d27;border-radius:16px;padding:14px 16px 10px;font-size:16.5px;font-weight:600;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.25);border:2px solid #2f7cf6;animation:pop .3s ease-out}
+.hb .dbub:after{content:"";position:absolute;left:30px;bottom:-12px;border:12px solid transparent;border-bottom:0;border-top-color:#2f7cf6}
+.hb .dline{margin:0 0 10px;animation:pop .3s ease-out}
+.hb .dctl{display:flex;align-items:center;gap:8px}
+.hb .ddots{display:flex;gap:4px;margin-right:auto}
+.hb .ddots i{width:7px;height:7px;border-radius:50%;background:#cfd8ea}
+.hb .ddots i.on{background:#2f7cf6}
+.hb .dctl button{border:0;border-radius:10px;font:inherit;font-size:15px;font-weight:800;padding:8px 12px;cursor:pointer;background:#eef3fd;color:#1747b8}
+.hb .dctl .dnext{background:#1747b8;color:#fff}
+.hb .dctl .dx{background:transparent;color:#5a6172;padding:8px}
+.hb .mhl{position:relative;z-index:2;outline:4px solid #ffc21f;outline-offset:4px;border-radius:12px;box-shadow:0 0 0 10px rgba(255,194,31,.25);transition:outline-color .3s}
+.hb #ourway, .hb #next6, .hb #savings, .hb [data-draw="nonneg-boxes"]{scroll-margin-top:90px}
+@media (max-width:760px){.hb #ourway, .hb #next6, .hb #savings, .hb [data-draw="nonneg-boxes"]{scroll-margin-top:150px}}
 .hb .intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .hb .intro-card{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
 .hb .monty{width:min(230px,52vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:bob 2.4s ease-in-out infinite}
@@ -293,7 +315,35 @@
   <button type="button" data-as="kyle">Kyle</button><button type="button" data-as="maria">Maria<span class="pushhere" aria-hidden="true">Push here</span></button>
   <span class="vcount" data-draw="task-count" data-source="tasks"></span>
   <button type="button" class="vnext" id="vnext">Next ›</button><button type="button" class="vmonty" id="vmonty" title="Replay the intro" aria-label="Replay the intro">🐶 Intro</button>
-</div><div class="intro" id="intro" hidden><div class="conf" id="intro-conf"><div class="lock">🔒</div><h3>Before we start</h3><p>Once you fill this in, it holds your real household finances. Treat it with care and share it only with people you trust.</p><button type="button" class="conf-ok" id="conf-ok">I understand →</button></div><div class="phil" id="intro-phil" hidden><h3>A word from the Philosopher</h3><svg class="philo" viewBox="0 0 240 260" role="img" aria-label="A cartoon philosopher, talking">
+</div><div class="dock" id="dock" hidden><div class="dbub" id="dbub" hidden><p class="dline" data-t='#ourway' hidden>Up top is Our Way: what we're putting into savings each month, and the fun stuff we're saving for.</p><p class="dline" data-t='#next6' hidden>Month by month: what comes in, what the bills and both debts take, what we save, and what's left. If a month runs short, it shows what goes on the credit card.</p><p class="dline" data-t='[data-draw="nonneg-boxes"]' hidden>These are the non-negotiables. They come out first, as soon as money lands. Tap a name or amount to change it.</p><p class="dline" data-t='#savings' hidden>Joint savings: what goes in each month and the total we're building. We never save on the credit card.</p><p class="dline" data-t='#viewer [data-as="maria"]' hidden>Maria, this red button is yours. Tap it and a few numbers glow blue. Tap ✓ if it's right or ✗ to fix it, and you're done.</p><p class="dline" data-t='' hidden>That's the tour! I'll wait down here. Tap me any time to go round again.</p><div class="dctl"><span class="ddots"><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="dback" id="dback">‹ Back</button><button type="button" class="dnext" id="dnext">Next ›</button><button type="button" class="dx" id="dx" aria-label="Close the tour">✕</button></div></div><button type="button" class="dmonty" id="dmonty" aria-label="Ask Monty to show you around"><svg class="monty" viewBox="0 0 240 250" aria-hidden="true">
+  <ellipse cx="120" cy="238" rx="84" ry="9" fill="rgba(0,0,0,.15)"/>
+  <g class="tail"><path d="M172 196 Q214 186 216 150 Q200 170 176 176" fill="#e9c98f"/><path d="M180 186 Q204 180 210 160" stroke="#f6e3bd" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+  <path d="M64 236 Q56 162 120 148 Q184 162 176 236Z" fill="#efd5a2"/>
+  <path d="M86 236 Q84 170 120 160 Q156 170 154 236Z" fill="#fbf1dc"/>
+  <path d="M96 176 l6 10 l6 -10 l6 10 l6 -10 l6 10 l6 -10 l6 10" stroke="#f3e2bf" stroke-width="3" fill="none"/>
+  <path d="M84 196 Q82 228 86 234 L100 234 Q102 210 100 192Z M156 196 Q158 228 154 234 L140 234 Q138 210 140 192Z" fill="#f6e6c6"/>
+  <ellipse cx="92" cy="234" rx="15" ry="8" fill="#fffaf0"/><ellipse cx="148" cy="234" rx="15" ry="8" fill="#fffaf0"/>
+  <g class="head">
+    <path d="M58 58 Q30 66 34 116 Q38 144 62 136 Q74 104 76 68Z" fill="#e2b97a"/>
+    <path d="M40 92 Q42 118 56 128 M48 76 Q46 100 58 116" stroke="#d1a463" stroke-width="3" fill="none"/>
+    <path d="M182 58 Q210 66 206 116 Q202 144 178 136 Q166 104 164 68Z" fill="#e2b97a"/>
+    <path d="M200 92 Q198 118 184 128 M192 76 Q194 100 182 116" stroke="#d1a463" stroke-width="3" fill="none"/>
+    <path d="M62 86 Q60 30 120 28 Q180 30 178 86 Q178 128 120 140 Q62 128 62 86Z" fill="#f2dbab"/>
+    <path d="M90 34 Q100 24 110 32 Q118 22 128 30 Q140 22 150 34" stroke="#f9ecd2" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M86 104 Q88 82 120 80 Q152 82 154 104 Q152 132 120 136 Q88 132 86 104Z" fill="#fff6e6"/>
+    <ellipse cx="96" cy="76" rx="8" ry="8.5" fill="#2a1a0e"/><ellipse cx="144" cy="76" rx="8" ry="8.5" fill="#2a1a0e"/>
+    <circle cx="99" cy="73" r="2.6" fill="#fff"/><circle cx="147" cy="73" r="2.6" fill="#fff"/>
+    <path d="M86 64 Q96 58 106 64 M134 64 Q144 58 154 64" stroke="#d9b071" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M106 96 Q120 88 134 96 Q134 108 120 110 Q106 108 106 96Z" fill="#4a2a22"/><ellipse cx="114" cy="96" rx="4" ry="2.4" fill="#fff" opacity=".5"/>
+    <path d="M120 110 L120 116" stroke="#4a2a22" stroke-width="3"/>
+    <g class="jaw">
+      <path d="M98 116 Q120 112 142 116 Q138 136 120 138 Q102 136 98 116Z" fill="#3a1d1d"/>
+      <path d="M108 122 Q120 120 132 122 Q132 140 120 142 Q108 140 108 122Z" fill="#ff8fa3"/><path d="M120 124 L120 138" stroke="#e66d84" stroke-width="2"/>
+    </g>
+    <path d="M94 114 Q108 122 120 116 Q132 122 146 114" stroke="#4a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <g class="stick"><path d="M18 244 Q90 234 150 240 Q190 242 226 226" stroke="#7a4f33" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M150 240 l10 -8 M92 236 l-6 -7" stroke="#7a4f33" stroke-width="4" stroke-linecap="round"/></g>
+</svg></button></div><div class="intro" id="intro" hidden><div class="conf" id="intro-conf"><div class="lock">🔒</div><h3>Before we start</h3><p>Once you fill this in, it holds your real household finances. Treat it with care and share it only with people you trust.</p><button type="button" class="conf-ok" id="conf-ok">I understand →</button></div><div class="phil" id="intro-phil" hidden><h3>A word from the Philosopher</h3><svg class="philo" viewBox="0 0 240 260" role="img" aria-label="A cartoon philosopher, talking">
 <ellipse cx="120" cy="252" rx="78" ry="7" fill="rgba(0,0,0,.18)"/>
 <path d="M44 250 C46 196 70 168 120 166 C170 168 194 196 196 250 Z" fill="#f6f1e4" stroke="#d8cfb8" stroke-width="2"/>
 <path d="M78 180 C100 205 104 230 100 250 M150 172 C138 200 140 228 146 250 M120 178 C118 205 122 230 120 250" stroke="#d8cfb8" stroke-width="3" fill="none"/>
@@ -337,7 +387,7 @@
     <path d="M94 114 Q108 122 120 116 Q132 122 146 114" stroke="#4a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>
   </g>
   <g class="stick"><path d="M18 244 Q90 234 150 240 Q190 242 226 226" stroke="#7a4f33" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M150 240 l10 -8 M92 236 l-6 -7" stroke="#7a4f33" stroke-width="4" stroke-linecap="round"/></g>
-</svg><div class="bubble"><p class="iline" hidden>G'day! I'm Monty. Yes, I brought my stick. Kyle asked me to show you around before you dive in.</p><p class="iline" hidden>This is The Final Plan. All our money lands in one account. The bills and both our debts get paid first, then the rest is ours.</p><p class="iline" hidden>Kyle built it with Claude, so everything we spend and save is in one place.</p><p class="iline" hidden>Up top is Our Way: what we're putting into savings each month, and the fun stuff we're saving for.</p><p class="iline" hidden>Maria, a few numbers need your eyes. Look for the glowing blue tiles, tap ✓ or ✗, and you're done. Righto, let's go!</p></div><div class="intro-dots"><i></i><i></i><i></i><i></i><i></i></div><div class="intro-btns"><button type="button" class="iskip" id="intro-skip">Skip</button><button type="button" class="inext" id="intro-next">Next →</button></div></div></div><div class="tbar" data-draw="task-bar" data-source="tasks"></div><div class="wrap">
+</svg><div class="bubble"><p class="iline" hidden>G'day! I'm Monty. Yes, I brought my stick. Kyle asked me to show you around before you dive in.</p><p class="iline" hidden>This is The Final Plan. All our money lands in one account. The bills and both our debts get paid first, then the rest is ours.</p><p class="iline" hidden>Kyle built it with Claude, so everything we spend and save is in one place.</p></div><div class="intro-dots"><i></i><i></i><i></i></div><div class="intro-btns"><button type="button" class="iskip" id="intro-skip">Skip</button><button type="button" class="inext" id="intro-next">Next →</button></div></div></div><div class="tbar" data-draw="task-bar" data-source="tasks"></div><div class="wrap">
 <header>
   <h1>Household money flow</h1>
   <div class="meta">Kyle &amp; Maria &middot; All amounts per month, after tax &middot; Everything saves as you type &middot; Figures are saved only in this browser</div>
@@ -886,13 +936,13 @@ dash.calc('projection', {
   let i = -1, talkT;
   const show = (k) => {
     i = k; lines.forEach((l, j) => { l.hidden = j !== k; }); dots.forEach((d, j) => d.classList.toggle('on', j <= k));
-    next.textContent = k === lines.length - 1 ? "Let's go →" : 'Next →';
+    next.textContent = k === lines.length - 1 ? 'Show me around →' : 'Next →';
     box.classList.add('talk'); clearTimeout(talkT);
     talkT = setTimeout(() => box.classList.remove('talk'), Math.min(4200, 900 + lines[k].textContent.length * 28));
   };
-  const close = () => { const v = document.getElementById('pvoice'); if (v) { try { v.pause(); } catch (e) {} } try { localStorage.setItem('hb-intro-seen3', '1'); } catch (e) {} box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out', 'talk'); }, 600); };
+  const close = () => { const v = document.getElementById('pvoice'); if (v) { try { v.pause(); } catch (e) {} } try { localStorage.setItem('hb-intro-seen3', '1'); } catch (e) {} box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out', 'talk'); const dk = document.getElementById('dock'); if (dk) dk.hidden = false; }, 600); };
   const conf = document.getElementById('intro-conf'), card = document.getElementById('intro-card');
-  const open = () => { box.hidden = false; box.classList.remove('out'); conf.hidden = false; card.hidden = true; const ph = document.getElementById('intro-phil'); if (ph) ph.hidden = true; };
+  const open = () => { const dk = document.getElementById('dock'); if (dk) { dk.hidden = true; } document.querySelectorAll('.hb .mhl').forEach((e) => e.classList.remove('mhl')); box.hidden = false; box.classList.remove('out'); conf.hidden = false; card.hidden = true; const ph = document.getElementById('intro-phil'); if (ph) ph.hidden = true; };
   const phil = document.getElementById('intro-phil'), pv = document.getElementById('pvoice'), pcap = document.getElementById('pcap'), pbar = document.getElementById('pbar'), pplay = document.getElementById('pplay'), pnext = document.getElementById('phil-next');
   // Captions: Kyle's script, timed in seconds (from pauses in the recording).
   const CAPS = [];
@@ -913,12 +963,30 @@ dash.calc('projection', {
   pnext.addEventListener('click', toMonty);
   document.getElementById('phil-skip').addEventListener('click', toMonty);
   document.getElementById('conf-ok').addEventListener('click', toMonty);
-  next.addEventListener('click', () => { if (i >= lines.length - 1) close(); else show(i + 1); });
+  const dock = document.getElementById('dock'), dbub = document.getElementById('dbub'), dls = [...dock.querySelectorAll('.dline')], dds = [...dock.querySelectorAll('.ddots i')];
+  const dback = document.getElementById('dback'), dnext = document.getElementById('dnext');
+  let di = -1, dtalk, hl = null;
+  const unhl = () => { if (hl) hl.classList.remove('mhl'); hl = null; };
+  const dshow = (k) => {
+    di = k; dbub.hidden = false; dls.forEach((l, j) => { l.hidden = j !== k; }); dds.forEach((d, j) => d.classList.toggle('on', j <= k));
+    dback.hidden = k === 0; dnext.textContent = k === dls.length - 1 ? 'Done ✓' : 'Next ›';
+    unhl(); const sel = dls[k].dataset.t; const t = sel ? document.querySelector(sel) : null;
+    if (t) { hl = t; t.classList.add('mhl'); if (getComputedStyle(t.closest('.viewer') || document.body).position !== 'fixed') t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+    dock.classList.add('talk'); clearTimeout(dtalk); dtalk = setTimeout(() => dock.classList.remove('talk'), Math.min(4200, 900 + dls[k].textContent.length * 28));
+  };
+  const dclose = () => { unhl(); dbub.hidden = true; dock.classList.remove('talk'); };
+  const tour = () => { dock.hidden = false; dshow(0); };
+  dnext.addEventListener('click', () => { if (di >= dls.length - 1) dclose(); else dshow(di + 1); });
+  dback.addEventListener('click', () => { if (di > 0) dshow(di - 1); });
+  document.getElementById('dx').addEventListener('click', dclose);
+  document.getElementById('dmonty').addEventListener('click', () => { if (dbub.hidden) dshow(0); else dclose(); });
+  next.addEventListener('click', () => { if (i >= lines.length - 1) { close(); setTimeout(tour, 650); } else show(i + 1); });
   skip.addEventListener('click', close);
   document.addEventListener('keydown', (e) => { if (!box.hidden && e.key === 'Escape') close(); });
   const replay = document.getElementById('vmonty'); if (replay) replay.addEventListener('click', open);
   let seen = false; try { seen = !!localStorage.getItem('hb-intro-seen3'); } catch (e) {}
-  if (!seen) open();
+  if (!seen) open(); else document.getElementById('dock').hidden = false;
 })();
 </script>
 
