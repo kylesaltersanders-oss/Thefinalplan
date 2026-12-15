@@ -163,6 +163,21 @@
 .hb .mhl{position:relative;z-index:2;outline:4px solid #ffc21f;outline-offset:4px;border-radius:12px;box-shadow:0 0 0 10px rgba(255,194,31,.25);transition:outline-color .3s}
 .hb #ourway, .hb #next6, .hb #savings, .hb [data-draw="nonneg-boxes"]{scroll-margin-top:90px}
 @media (max-width:760px){.hb #ourway, .hb #next6, .hb #savings, .hb [data-draw="nonneg-boxes"]{scroll-margin-top:150px}}
+.hb .dock:not(.open) .dmonty, .hb .dock:not(.open) .monty{width:60px}
+.hb .dbub.gift{background:radial-gradient(circle at 50% 0%,#fff7d6,#fff 70%);border-color:#f2b705}
+.hb .dbub.gift:after{border-top-color:#f2b705}
+.hb .dgift{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:4px}
+.hb .gstar{position:relative;display:block;width:90px;height:76px}
+.hb .gstar b{position:absolute;left:50%;top:50%;font-size:64px;line-height:1;color:#f2b705;text-shadow:0 0 18px rgba(255,200,40,.9);transform:translate(-50%,-50%) scale(0) rotate(-180deg);animation:starform 1.1s cubic-bezier(.2,1.5,.4,1) .2s forwards,twinkle 1.6s ease-in-out 1.4s infinite}
+.hb .gstar i{position:absolute;font-style:normal;color:#f2b705;font-size:16px;opacity:0;animation:spark 1.4s ease-in-out infinite}
+.hb .gstar i:nth-child(1){left:0;top:4px;animation-delay:.1s}.hb .gstar i:nth-child(2){right:0;top:0;animation-delay:.5s}.hb .gstar i:nth-child(3){right:4px;bottom:0;animation-delay:.9s;font-size:12px}.hb .gstar i:nth-child(4){left:6px;bottom:2px;animation-delay:1.2s;font-size:12px}
+@keyframes starform{0%{transform:translate(-50%,-50%) scale(0) rotate(-180deg);opacity:0}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes twinkle{50%{text-shadow:0 0 30px rgba(255,200,40,1);transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes spark{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+.hb .dgift .gk, .hb .dgift .gamt, .hb .dgift .gsub{opacity:0;animation:pop .5s ease-out forwards}
+.hb .dgift .gk{font-size:17px;font-weight:800;color:#1747b8;animation-delay:1.1s}
+.hb .dgift .gamt{font-size:36px;font-weight:800;color:#1a1d27;letter-spacing:-.01em;animation-delay:1.6s}
+.hb .dgift .gsub{font-size:14px;font-weight:600;color:#5a6172;animation-delay:2s}
 .hb .intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .hb .intro-card{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
 .hb .monty{width:min(230px,52vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:bob 2.4s ease-in-out infinite}
@@ -315,7 +330,7 @@
   <button type="button" data-as="kyle">Kyle</button><button type="button" data-as="maria">Maria<span class="pushhere" aria-hidden="true">Push here</span></button>
   <span class="vcount" data-draw="task-count" data-source="tasks"></span>
   <button type="button" class="vnext" id="vnext">Next ›</button><button type="button" class="vmonty" id="vmonty" title="Replay the intro" aria-label="Replay the intro">🐶 Intro</button>
-</div><div class="dock" id="dock" hidden><div class="dbub" id="dbub" hidden><p class="dline" data-t='#ourway' hidden>Up top is Our Way: what we're putting into savings each month, and the fun stuff we're saving for.</p><p class="dline" data-t='#next6' hidden>Month by month: what comes in, what the bills and both debts take, what we save, and what's left. If a month runs short, it shows what goes on the credit card.</p><p class="dline" data-t='[data-draw="nonneg-boxes"]' hidden>These are the non-negotiables. They come out first, as soon as money lands. Tap a name or amount to change it.</p><p class="dline" data-t='#savings' hidden>Joint savings: what goes in each month and the total we're building. We never save on the credit card.</p><p class="dline" data-t='#viewer [data-as="maria"]' hidden>Maria, this red button is yours. Tap it and a few numbers glow blue. Tap ✓ if it's right or ✗ to fix it, and you're done.</p><p class="dline" data-t='' hidden>That's the tour! I'll wait down here. Tap me any time to go round again.</p><div class="dctl"><span class="ddots"><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="dback" id="dback">‹ Back</button><button type="button" class="dnext" id="dnext">Next ›</button><button type="button" class="dx" id="dx" aria-label="Close the tour">✕</button></div></div><button type="button" class="dmonty" id="dmonty" aria-label="Ask Monty to show you around"><svg class="monty" viewBox="0 0 240 250" aria-hidden="true">
+</div><div class="dock" id="dock" hidden><div class="dbub" id="dbub" hidden><p class="dline" data-t='#ourway' hidden>Up top is Our Way: what we're putting into savings each month, and the fun stuff we're saving for.</p><p class="dline" data-t='#next6' hidden>Month by month: what comes in, what the bills and both debts take, what we save, and what's left. If a month runs short, it shows what goes on the credit card.</p><p class="dline" data-t='[data-draw="nonneg-boxes"]' hidden>These are the non-negotiables. They come out first, as soon as money lands. Tap a name or amount to change it.</p><p class="dline" data-t='#savings' hidden>Joint savings: what goes in each month and the total we're building. We never save on the credit card.</p><p class="dline" data-t='#viewer [data-as="maria"]' hidden>Maria, this red button is yours. Tap it and a few numbers glow blue. Tap ✓ if it's right or ✗ to fix it, and you're done.</p><p class="dline dgift" data-t='' hidden><span class="gstar" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✧</i><b>★</b></span><span class="gk">A first contribution to your future together</span><span class="gamt" data-draw="gift-total" data-source="boxes">—</span><span class="gsub" data-draw="gift-sub" data-source="boxes">—</span></p><p class="dline dbye" data-t='' hidden>That's the tour! Bye for now. I'll be napping down here with my stick. Tap me any time and I'll show you round again. 🐾</p><div class="dctl"><span class="ddots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="dback" id="dback">‹ Back</button><button type="button" class="dnext" id="dnext">Next ›</button><button type="button" class="dx" id="dx" aria-label="Close the tour">✕</button></div></div><button type="button" class="dmonty" id="dmonty" aria-label="Ask Monty to show you around"><svg class="monty" viewBox="0 0 240 250" aria-hidden="true">
   <ellipse cx="120" cy="238" rx="84" ry="9" fill="rgba(0,0,0,.15)"/>
   <g class="tail"><path d="M172 196 Q214 186 216 150 Q200 170 176 176" fill="#e9c98f"/><path d="M180 186 Q204 180 210 160" stroke="#f6e3bd" stroke-width="5" fill="none" stroke-linecap="round"/></g>
   <path d="M64 236 Q56 162 120 148 Q184 162 176 236Z" fill="#efd5a2"/>
@@ -695,6 +710,16 @@ dash.calc('projection', {
     ['kyle', 'maria'].forEach((p) => { const n = ts.filter((t) => t.person === p && t.status === 'open').length; const sp = mk('span', 'tb', n + ' left to check'); sp.dataset.person = p; el.appendChild(sp); });
     const nx = mk('button', null, 'Next →'); nx.type = 'button'; nx.addEventListener('click', () => H.next && H.next()); el.appendChild(nx);
   });
+  // Monty's goodbye: what Kyle puts in for Maria each month (her debts + her pocket money), over 12 months
+  const giftMonthly = () => {
+    const b = dash.data('boxes'); if (b.status !== 'ok') return null;
+    const per = (x) => (Number(x.amount) || 0) * (H.F[x.freq || 'month'] || 1);
+    const debts = b.data.filter((x) => x.section === 'nonneg' && /^maria's debts/i.test(x.name || '')).reduce((a, x) => a + per(x), 0);
+    const pocket = b.data.filter((x) => x.section === 'maria').reduce((a, x) => a + per(x), 0);
+    return { debts, pocket, month: debts + pocket };
+  };
+  dash.draw('gift-total', (el) => { const g = giftMonthly(); el.textContent = g ? H.fmt(Math.round(g.month * 12)) : '—'; });
+  dash.draw('gift-sub', (el) => { const g = giftMonthly(); el.textContent = g ? H.fmt(Math.round(g.month)) + ' a month for the next 12 months: your debts ' + H.fmt(Math.round(g.debts)) + ' + your pocket money ' + H.fmt(Math.round(g.pocket)) : '—'; });
   dash.draw('task-count', (el) => {
     const ts = H.tasks(); el.replaceChildren();
     ['kyle', 'maria'].forEach((p) => {
@@ -970,14 +995,14 @@ dash.calc('projection', {
   let di = -1, dtalk, hl = null;
   const unhl = () => { if (hl) hl.classList.remove('mhl'); hl = null; };
   const dshow = (k) => {
-    di = k; dbub.hidden = false; dls.forEach((l, j) => { l.hidden = j !== k; }); dds.forEach((d, j) => d.classList.toggle('on', j <= k));
+    di = k; dbub.hidden = false; dock.classList.add('open'); dbub.classList.toggle('gift', dls[k].classList.contains('dgift')); dls.forEach((l, j) => { l.hidden = j !== k; }); dds.forEach((d, j) => d.classList.toggle('on', j <= k));
     dback.hidden = k === 0; dnext.textContent = k === dls.length - 1 ? 'Done ✓' : 'Next ›';
     unhl(); const sel = dls[k].dataset.t; const t = sel ? document.querySelector(sel) : null;
     if (t) { hl = t; t.classList.add('mhl'); if (getComputedStyle(t.closest('.viewer') || document.body).position !== 'fixed') t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     dock.classList.add('talk'); clearTimeout(dtalk); dtalk = setTimeout(() => dock.classList.remove('talk'), Math.min(4200, 900 + dls[k].textContent.length * 28));
   };
-  const dclose = () => { unhl(); dbub.hidden = true; dock.classList.remove('talk'); };
+  const dclose = () => { unhl(); dbub.hidden = true; dock.classList.remove('open'); dock.classList.remove('talk'); };
   const tour = () => { dock.hidden = false; dshow(0); };
   dnext.addEventListener('click', () => { if (di >= dls.length - 1) dclose(); else dshow(di + 1); });
   dback.addEventListener('click', () => { if (di > 0) dshow(di - 1); });
