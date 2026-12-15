@@ -119,6 +119,12 @@
 .hb .tq button{min-height:40px;font-size:14px!important}
 @media (max-width:760px){.hb.as-kyle .mcells .task.open[data-person="kyle"], .hb.as-maria .mcells .task.open[data-person="maria"]{grid-column:1/-1}}
 .hb .intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 30%,#4cc3ff,#2f7cf6 45%,#1747b8);transition:opacity .6s,transform .6s}
+.hb .intro [hidden]{display:none!important}
+.hb .conf{width:min(520px,100%);background:#fff;color:#1a1d27;border-radius:18px;padding:26px 24px;box-shadow:0 14px 40px rgba(0,0,0,.25);text-align:center;animation:pop .4s ease-out}
+.hb .conf .lock{font-size:40px;line-height:1}
+.hb .conf h3{margin:10px 0 8px;font-size:23px;font-weight:800;color:#1747b8}
+.hb .conf p{margin:0 0 12px;font-size:16.5px;line-height:1.5}
+.hb .conf .conf-ok{margin-top:6px;border:0;border-radius:12px;background:#1747b8;color:#fff;font:inherit;font-size:17px;font-weight:800;padding:13px 26px;cursor:pointer}
 .hb .intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .hb .intro-card{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
 .hb .monty{width:min(230px,52vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:bob 2.4s ease-in-out infinite}
@@ -269,7 +275,7 @@
   <button type="button" data-as="kyle">Kyle</button><button type="button" data-as="maria">Maria<span class="pushhere" aria-hidden="true">Push here</span></button>
   <span class="vcount" data-draw="task-count" data-source="tasks"></span>
   <button type="button" class="vnext" id="vnext">Next ›</button><button type="button" class="vmonty" id="vmonty" title="Watch Monty's intro again" aria-label="Watch Monty's intro again">🐶</button>
-</div><div class="intro" id="intro" hidden><div class="intro-card"><svg class="monty" viewBox="0 0 240 250" role="img" aria-label="Monty the golden retriever, talking">
+</div><div class="intro" id="intro" hidden><div class="conf" id="intro-conf"><div class="lock">🔒</div><h3>Before we start</h3><p>Once you fill this in, it holds your real household finances. Treat it with care and share it only with people you trust.</p><button type="button" class="conf-ok" id="conf-ok">I understand →</button></div><div class="intro-card" id="intro-card"><svg class="monty" viewBox="0 0 240 250" role="img" aria-label="Monty the golden retriever, talking">
   <ellipse cx="120" cy="238" rx="84" ry="9" fill="rgba(0,0,0,.15)"/>
   <g class="tail"><path d="M172 196 Q214 186 216 150 Q200 170 176 176" fill="#e9c98f"/><path d="M180 186 Q204 180 210 160" stroke="#f6e3bd" stroke-width="5" fill="none" stroke-linecap="round"/></g>
   <path d="M64 236 Q56 162 120 148 Q184 162 176 236Z" fill="#efd5a2"/>
@@ -849,13 +855,15 @@ dash.calc('projection', {
     box.classList.add('talk'); clearTimeout(talkT);
     talkT = setTimeout(() => box.classList.remove('talk'), Math.min(4200, 900 + lines[k].textContent.length * 28));
   };
-  const close = () => { try { localStorage.setItem('hb-intro-seen', '1'); } catch (e) {} box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out', 'talk'); }, 600); };
-  const open = () => { box.hidden = false; box.classList.remove('out'); show(0); };
+  const close = () => { try { localStorage.setItem('hb-intro-seen2', '1'); } catch (e) {} box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out', 'talk'); }, 600); };
+  const conf = document.getElementById('intro-conf'), card = document.getElementById('intro-card');
+  const open = () => { box.hidden = false; box.classList.remove('out'); conf.hidden = false; card.hidden = true; };
+  document.getElementById('conf-ok').addEventListener('click', () => { conf.hidden = true; card.hidden = false; show(0); });
   next.addEventListener('click', () => { if (i >= lines.length - 1) close(); else show(i + 1); });
   skip.addEventListener('click', close);
   document.addEventListener('keydown', (e) => { if (!box.hidden && e.key === 'Escape') close(); });
   const replay = document.getElementById('vmonty'); if (replay) replay.addEventListener('click', open);
-  let seen = false; try { seen = !!localStorage.getItem('hb-intro-seen'); } catch (e) {}
+  let seen = false; try { seen = !!localStorage.getItem('hb-intro-seen2'); } catch (e) {}
   if (!seen) open();
 })();
 </script>
