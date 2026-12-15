@@ -933,14 +933,16 @@ dash.calc('projection', {
   const box = document.getElementById('intro'); if (!box) return;
   const lines = [...box.querySelectorAll('.iline')], dots = [...box.querySelectorAll('.intro-dots i')];
   const next = document.getElementById('intro-next'), skip = document.getElementById('intro-skip');
-  let i = -1, talkT;
+  let i = -1, talkT, autoT;
   const show = (k) => {
     i = k; lines.forEach((l, j) => { l.hidden = j !== k; }); dots.forEach((d, j) => d.classList.toggle('on', j <= k));
     next.textContent = k === lines.length - 1 ? 'Show me around →' : 'Next →';
     box.classList.add('talk'); clearTimeout(talkT);
-    talkT = setTimeout(() => box.classList.remove('talk'), Math.min(4200, 900 + lines[k].textContent.length * 28));
+    const talkMs = Math.min(5200, 900 + lines[k].textContent.length * 45);
+    talkT = setTimeout(() => box.classList.remove('talk'), talkMs);
+    clearTimeout(autoT); autoT = setTimeout(() => { if (!box.hidden && i === k && !card.hidden) goNext(); }, talkMs + 1600);
   };
-  const close = () => { const v = document.getElementById('pvoice'); if (v) { try { v.pause(); } catch (e) {} } try { localStorage.setItem('hb-intro-seen3', '1'); } catch (e) {} box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out', 'talk'); const dk = document.getElementById('dock'); if (dk) dk.hidden = false; }, 600); };
+  const close = () => { const v = document.getElementById('pvoice'); if (v) { try { v.pause(); } catch (e) {} } try { localStorage.setItem('hb-intro-seen4', '1'); } catch (e) {} box.classList.add('out'); setTimeout(() => { box.hidden = true; box.classList.remove('out', 'talk'); const dk = document.getElementById('dock'); if (dk) dk.hidden = false; }, 600); };
   const conf = document.getElementById('intro-conf'), card = document.getElementById('intro-card');
   const open = () => { const dk = document.getElementById('dock'); if (dk) { dk.hidden = true; } document.querySelectorAll('.hb .mhl').forEach((e) => e.classList.remove('mhl')); box.hidden = false; box.classList.remove('out'); conf.hidden = false; card.hidden = true; const ph = document.getElementById('intro-phil'); if (ph) ph.hidden = true; };
   const phil = document.getElementById('intro-phil'), pv = document.getElementById('pvoice'), pcap = document.getElementById('pcap'), pbar = document.getElementById('pbar'), pplay = document.getElementById('pplay'), pnext = document.getElementById('phil-next');
@@ -958,7 +960,7 @@ dash.calc('projection', {
     pv.addEventListener('play', () => { phil.classList.add('talk'); pplay.textContent = '❚❚ Pause'; if (!CAPS.length) pcap.innerHTML = '<span class="pnote">🔊 Listening…</span>'; });
     pv.addEventListener('pause', () => { phil.classList.remove('talk'); if (!pv.ended) pplay.textContent = '▶ Keep listening'; });
     pv.addEventListener('timeupdate', () => { if (pv.duration) pbar.style.width = (100 * pv.currentTime / pv.duration) + '%'; const c = capAt(pv.currentTime); if (c && pcap.textContent !== c) pcap.textContent = c; });
-    pv.addEventListener('ended', () => { phil.classList.remove('talk'); pbar.style.width = '100%'; pplay.hidden = true; pnext.hidden = false; if (!CAPS.length) pcap.innerHTML = '<span class="pnote">Thanks for listening.</span>'; });
+    pv.addEventListener('ended', () => { phil.classList.remove('talk'); pbar.style.width = '100%'; pplay.hidden = true; pnext.hidden = false; setTimeout(() => { if (!phil.hidden && pv.ended) toMonty(); }, 1800); if (!CAPS.length) pcap.innerHTML = '<span class="pnote">Thanks for listening.</span>'; });
   }
   pnext.addEventListener('click', toMonty);
   document.getElementById('phil-skip').addEventListener('click', toMonty);
@@ -981,11 +983,12 @@ dash.calc('projection', {
   dback.addEventListener('click', () => { if (di > 0) dshow(di - 1); });
   document.getElementById('dx').addEventListener('click', dclose);
   document.getElementById('dmonty').addEventListener('click', () => { if (dbub.hidden) dshow(0); else dclose(); });
-  next.addEventListener('click', () => { if (i >= lines.length - 1) { close(); setTimeout(tour, 650); } else show(i + 1); });
-  skip.addEventListener('click', close);
+  function goNext() { clearTimeout(autoT); if (i >= lines.length - 1) { close(); setTimeout(tour, 650); } else show(i + 1); }
+  next.addEventListener('click', goNext);
+  skip.addEventListener('click', () => { clearTimeout(autoT); close(); });
   document.addEventListener('keydown', (e) => { if (!box.hidden && e.key === 'Escape') close(); });
   const replay = document.getElementById('vmonty'); if (replay) replay.addEventListener('click', open);
-  let seen = false; try { seen = !!localStorage.getItem('hb-intro-seen3'); } catch (e) {}
+  let seen = false; try { seen = !!localStorage.getItem('hb-intro-seen4'); } catch (e) {}
   if (!seen) open(); else document.getElementById('dock').hidden = false;
 })();
 </script>
