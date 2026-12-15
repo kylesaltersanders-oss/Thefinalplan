@@ -172,7 +172,7 @@
 <p class="note">Taken out as soon as money lands. Click a name or amount to change it; pick weekly or monthly and it converts.</p>
 <div class="tiles" data-draw="nonneg-boxes" data-source="boxes"></div>
 <section class="panel" id="savings"><h2>Joint savings</h2>
-<p class="note">Money moved from the central account into joint savings. Type a deposit into any month; it comes out of the running total below and builds the savings balance.</p>
+<p class="note">Money moved from the central account into joint savings. Type a deposit into any month. Savings only ever come out of spare money: if a month can't cover the full deposit, only what's spare goes in, so nothing is saved on the credit card.</p>
 <div class="tiles" id="sv-top">
   <div class="tile cur"><div class="k">Saved by December 2027</div><div class="v g" data-draw="sv-total" data-source="projection" data-field="savings" data-row="11">—</div><div class="s">Total deposits for the year</div></div>
 </div>
@@ -273,9 +273,11 @@ dash.calc('months6', {
       const extraIn = Math.max(0, oneoff);
       const kyle = boxes.filter((b) => b.section === 'kyle').reduce((t, b) => t + mon(b, m), 0);
       const mariaSide = boxes.filter((b) => b.section === 'maria').reduce((t, b) => t + mon(b, m), 0);
-      const saved = (savings || []).filter((x) => x.month === m).reduce((t, x) => t + (Number(x.amount) || 0), 0);
-      const left = income + extraIn - nonneg - kyle - mariaSide - saved;
-      out.push({ month: m, label: dt.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }), income: income + extraIn, commission: commissionIn, nonneg, oneoff, maria: mariaSide, kyle, saved, left, credit: Math.max(0, -left) });
+      const planned = (savings || []).filter((x) => x.month === m).reduce((t, x) => t + (Number(x.amount) || 0), 0);
+      const spare = income + extraIn - nonneg - kyle - mariaSide;
+      const saved = Math.min(planned, Math.max(0, spare));
+      const left = spare - saved;
+      out.push({ month: m, label: dt.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' }), income: income + extraIn, commission: commissionIn, nonneg, oneoff, maria: mariaSide, kyle, saved, left, planned, credit: Math.max(0, -left) });
     }
     return out;
   },
@@ -301,9 +303,10 @@ dash.calc('projection', {
       const income = salary + commissionIn + maria;
       const out = boxes.filter((b) => b.section !== 'income').reduce((t, b) => t + mon(b, m), 0);
       const oneoff = events.filter((e) => e.include && e.month === m).reduce((t, e) => t + (Number(e.amount) || 0), 0);
-      const saved = (savings || []).filter((x) => x.month === m).reduce((t, x) => t + (Number(x.amount) || 0), 0);
+      const planned = (savings || []).filter((x) => x.month === m).reduce((t, x) => t + (Number(x.amount) || 0), 0);
+      const saved = Math.min(planned, Math.max(0, income - out + oneoff));
       const net = income - out + oneoff - saved; bal += net; sv += saved;
-      return { month: m, label: n + ' 2027', salary, commission: commissionIn, possible, maria, income, out, oneoff, saved, savings: sv, net, balance: bal };
+      return { month: m, label: n + ' 2027', salary, commission: commissionIn, possible, maria, income, out, oneoff, saved, planned, savings: sv, net, balance: bal };
     });
   },
 });
@@ -419,7 +422,7 @@ dash.calc('projection', {
       cell('Non-negotiables', H.fmt(r.nonneg), r.oneoff < 0 ? 'Incl. ' + H.fmt(-r.oneoff) + ' one-off' : '', '', '', 'nonneg');
       cell('Maria', H.fmt(r.maria), '', '', '', 'maria');
       cell('Kyle', H.fmt(r.kyle), '', '', '', 'kyle');
-      cell('Savings', H.fmt(r.saved), 'Into joint savings', 'sv', '', 'saved');
+      cell('Savings', H.fmt(r.saved), r.saved < r.planned ? 'Planned ' + H.fmt(r.planned) + ', only what\'s spare' : 'Into joint savings', 'sv', '', 'saved');
       cell('Left at month end', (r.left < 0 ? '−' : '') + H.fmt(Math.abs(r.left)), r.left < 0 ? 'Short' : 'Spare', '', r.left < 0 ? 'r' : 'g', 'left');
       cell('Place on credit card', H.fmt(r.credit), r.credit ? 'Covers the shortfall' : 'Nothing needed', 'cc', 'a', 'credit');
       row.appendChild(cells); el.appendChild(row);
@@ -485,6 +488,7 @@ dash.calc('projection', {
       t.append(mk('div', 's', 'Deposit'));
       const i = H.money(d ? d.amount : null, '$0', true, (v) => H.save((db) => d ? db.doc('data/household/savings/' + d.id).update({ amount: v || 0 }) : db.collection('data/household/savings').add({ month: r.month, amount: v || 0 })));
       i.setAttribute('aria-label', 'Deposit into joint savings, ' + r.label); t.appendChild(i);
+      if (r.saved < r.planned) t.append(mk('div', 'warn', 'Only ' + H.fmt(r.saved) + ' spare this month'));
       t.append(mk('div', 's', 'Balance ' + H.fmt(r.savings)));
       if (r.saved && r.balance < 0) t.append(mk('div', 'warn', 'Central account ' + H.fmt(r.balance) + ' after this'));
       el.appendChild(t);
