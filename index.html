@@ -67,6 +67,10 @@
 .hb .reward .rt{padding:8px 10px 10px}
 .hb .reward .rd{font-size:11px;font-weight:700;color:var(--star);text-transform:uppercase;letter-spacing:.06em}
 .hb .reward .rl{font-size:13.5px;font-weight:700;line-height:1.3;margin-top:2px}
+.hb .reward .rpic{display:block;cursor:pointer}
+.hb .reward .rpic:hover svg{filter:brightness(1.06)}
+.hb .reward a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.hb .reward .rgo{display:block;padding:8px 0 4px;font-size:14px;font-weight:700;line-height:1.3;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .hb .key span{white-space:nowrap}
 .hb .key b{color:var(--star);margin-right:6px;font-size:15px}
 .hb .key em{font-style:normal;color:var(--dim);font-weight:500;margin-right:6px}
@@ -118,12 +122,11 @@
 .hb .intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .hb .intro-card{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
 .hb .monty{width:min(230px,52vw);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:bob 2.4s ease-in-out infinite}
-.hb .monty .tail{transform-origin:160px 190px;animation:wag .5s ease-in-out infinite alternate}
-.hb .monty .mouth{opacity:0}
-.hb .intro.talk .monty .mouth{animation:yap .22s steps(2) infinite}
-.hb .intro.talk .monty .smile{opacity:0}
+.hb .monty .jaw{transform-origin:120px 116px}
+.hb .intro.talk .monty .jaw{animation:yap .26s ease-in-out infinite alternate}
+@keyframes yap{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
+.hb .monty .tail{transform-origin:174px 186px;animation:wag .5s ease-in-out infinite alternate}
 .hb .intro.talk .monty .head{animation:nod .44s ease-in-out infinite}
-@keyframes yap{0%{opacity:1}100%{opacity:0}}
 @keyframes wag{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @keyframes nod{50%{transform:translateY(2px) rotate(1deg)}}
@@ -221,34 +224,80 @@
 .hb .maria-plan{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:var(--dim)}
 .hb .maria-plan input{width:110px;text-align:right}
 .hb .ends{font-size:10.5px;color:var(--muted)}
+/* Maria's button gleams, with a "Push here" badge, until she is the one viewing or her checks are done */
+.hb .viewer .pushhere{display:none}
+.hb.todo-maria:not(.as-maria) .viewer button[data-as="maria"]{position:relative;color:#3a2500;font-weight:800;background:linear-gradient(110deg,#ffc21f 0 38%,#fffbe6 50%,#ffc21f 62% 100%) 100% 0/300% 100%;animation:gleam 1.8s linear infinite,glow 1.8s ease-in-out infinite;box-shadow:0 0 0 3px #ffc21f,0 0 18px 5px rgba(255,180,0,.7)}
+.hb.todo-maria:not(.as-maria) .viewer .pushhere{display:block;position:absolute;top:calc(100% + 18px);left:50%;transform:translateX(-50%);background:#d81b60;color:#fff;font-size:21px;font-weight:800;line-height:1.2;white-space:nowrap;padding:11px 18px;border-radius:14px;box-shadow:0 6px 20px rgba(216,27,96,.45);animation:nudge 1.1s ease-in-out infinite}
+.hb .viewer .pushhere::before{content:"";position:absolute;left:50%;bottom:calc(100% - 1px);margin-left:-11px;border:11px solid transparent;border-top:0;border-bottom-color:#d81b60}
+.hb.todo-maria:not(.as-maria) header{padding-right:370px;min-height:124px}
+@media (max-width:760px){.hb.todo-maria:not(.as-maria) header{padding-right:0;padding-top:128px}}
+@keyframes gleam{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes glow{50%{box-shadow:0 0 0 4px #ffc21f,0 0 30px 12px rgba(255,180,0,.85)}}
+@keyframes nudge{50%{transform:translate(-50%,-7px)}}
+@media (prefers-reduced-motion:reduce){.hb .viewer button[data-as="maria"], .hb .viewer .pushhere{animation:none!important}}
+/* Phone sizes: reading text 16px, small labels 14px at least */
+@media (max-width:760px){
+.hb{font-size:16px;padding:0 10px 88px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.hb h1{font-size:22px}
+.hb h2{font-size:17px}
+.hb .panel{padding:2px 12px 14px}
+.hb .meta, .hb .note, .hb .tile .s, .hb .tbanner p, .hb .line .s, .hb .mrow .mfoot, .hb .maria-plan, .hb .msg, .hb .svtot, .hb .add{font-size:16px}
+.hb .legend, .hb .mc .s, .hb .tq .tqf, .hb .tip, .hb .sv-months .s{font-size:15px}
+.hb .tile .k, .hb .mc .k, .hb .reward .rd, .hb .mrow .ml span, .hb .ends, .hb .tile .warn, .hb .sv-months .warn, .hb .badge, .hb .tq .step, .hb th, .hb .rm{font-size:14px}
+.hb .tile .k, .hb .mc .k, .hb th{letter-spacing:.02em}
+.hb .tile .v{font-size:27px}
+.hb .mc .v{font-size:21px}
+.hb .mrow .ml, .hb .reward .rl, .hb .side .head b, .hb .sv-months .k{font-size:17px}
+.hb .side .head span{font-size:21px}
+.hb .tq .tqq, .hb .tq button{font-size:16px!important}
+.hb input, .hb select, .hb input.nm, .hb .sub input.amt, .hb .tq .tqf input, .hb .sv-months input{font-size:16px}
+.hb input.amt{font-size:18px}
+.hb input.nm{width:calc(100% - 30px)}
+.hb input.sm{width:112px}
+.hb .card td{font-size:15px!important}
+.hb .chart svg text{font-size:13px}
+.hb .mcells{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.hb .key{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.hb .sv-months{grid-template-columns:repeat(2,1fr)}
+.hb .line{flex-direction:column;align-items:stretch;gap:6px}
+.hb .line .amtw{flex:0 0 auto}
+.hb .tiles[data-draw$="-boxes"]{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 
 <div class="hb"><div class="viewer" id="viewer" role="group" aria-label="Viewing as">
-  <button type="button" data-as="kyle">Kyle</button><button type="button" data-as="maria">Maria</button>
+  <button type="button" data-as="kyle">Kyle</button><button type="button" data-as="maria">Maria<span class="pushhere" aria-hidden="true">Push here</span></button>
   <span class="vcount" data-draw="task-count" data-source="tasks"></span>
   <button type="button" class="vnext" id="vnext">Next ›</button><button type="button" class="vmonty" id="vmonty" title="Watch Monty's intro again" aria-label="Watch Monty's intro again">🐶</button>
-</div><div class="intro" id="intro" hidden><div class="intro-card"><svg class="monty" viewBox="0 0 220 240" role="img" aria-label="Monty the dog, talking">
-  <ellipse cx="110" cy="228" rx="70" ry="9" fill="rgba(0,0,0,.15)"/>
-  <g class="tail"><path d="M160 190 Q196 168 186 140" stroke="#b9772f" stroke-width="14" fill="none" stroke-linecap="round"/></g>
-  <path d="M58 228 Q52 150 110 140 Q168 150 162 228Z" fill="#c98a45"/>
-  <path d="M86 228 Q84 176 110 170 Q136 176 134 228Z" fill="#f3e2c7"/>
-  <ellipse cx="80" cy="226" rx="16" ry="9" fill="#f3e2c7"/><ellipse cx="140" cy="226" rx="16" ry="9" fill="#f3e2c7"/>
-  <path d="M74 150 Q110 166 146 150" stroke="#1f5fd6" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <circle cx="110" cy="166" r="7" fill="#ffd34d" stroke="#c99a00" stroke-width="2"/>
+</div><div class="intro" id="intro" hidden><div class="intro-card"><svg class="monty" viewBox="0 0 240 250" role="img" aria-label="Monty the golden retriever, talking">
+  <ellipse cx="120" cy="238" rx="84" ry="9" fill="rgba(0,0,0,.15)"/>
+  <g class="tail"><path d="M172 196 Q214 186 216 150 Q200 170 176 176" fill="#e9c98f"/><path d="M180 186 Q204 180 210 160" stroke="#f6e3bd" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+  <path d="M64 236 Q56 162 120 148 Q184 162 176 236Z" fill="#efd5a2"/>
+  <path d="M86 236 Q84 170 120 160 Q156 170 154 236Z" fill="#fbf1dc"/>
+  <path d="M96 176 l6 10 l6 -10 l6 10 l6 -10 l6 10 l6 -10 l6 10" stroke="#f3e2bf" stroke-width="3" fill="none"/>
+  <path d="M84 196 Q82 228 86 234 L100 234 Q102 210 100 192Z M156 196 Q158 228 154 234 L140 234 Q138 210 140 192Z" fill="#f6e6c6"/>
+  <ellipse cx="92" cy="234" rx="15" ry="8" fill="#fffaf0"/><ellipse cx="148" cy="234" rx="15" ry="8" fill="#fffaf0"/>
   <g class="head">
-    <path d="M52 52 Q30 60 34 112 Q40 132 58 120 Q66 90 70 62Z" fill="#7a4a1f"/>
-    <path d="M168 52 Q190 60 186 112 Q180 132 162 120 Q154 90 150 62Z" fill="#7a4a1f"/>
-    <ellipse cx="110" cy="84" rx="58" ry="56" fill="#c98a45"/>
-    <ellipse cx="110" cy="112" rx="34" ry="26" fill="#f3e2c7"/>
-    <circle cx="88" cy="78" r="9" fill="#2a1a0e"/><circle cx="132" cy="78" r="9" fill="#2a1a0e"/>
-    <circle cx="91" cy="75" r="3" fill="#fff"/><circle cx="135" cy="75" r="3" fill="#fff"/>
-    <path d="M76 62 Q88 56 98 62 M122 62 Q132 56 144 62" stroke="#7a4a1f" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <ellipse cx="110" cy="100" rx="11" ry="8" fill="#2a1a0e"/><ellipse cx="107" cy="97" rx="3" ry="2" fill="#fff" opacity=".7"/>
-    <path d="M110 108 L110 116" stroke="#2a1a0e" stroke-width="3"/>
-    <g class="mouth"><path d="M92 116 Q110 134 128 116 Q110 124 92 116Z" fill="#5a1f1f"/><path d="M102 124 Q110 140 118 124Z" fill="#ff7a8a"/></g>
-    <path class="smile" d="M94 116 Q102 124 110 116 Q118 124 126 116" stroke="#2a1a0e" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M58 58 Q30 66 34 116 Q38 144 62 136 Q74 104 76 68Z" fill="#e2b97a"/>
+    <path d="M40 92 Q42 118 56 128 M48 76 Q46 100 58 116" stroke="#d1a463" stroke-width="3" fill="none"/>
+    <path d="M182 58 Q210 66 206 116 Q202 144 178 136 Q166 104 164 68Z" fill="#e2b97a"/>
+    <path d="M200 92 Q198 118 184 128 M192 76 Q194 100 182 116" stroke="#d1a463" stroke-width="3" fill="none"/>
+    <path d="M62 86 Q60 30 120 28 Q180 30 178 86 Q178 128 120 140 Q62 128 62 86Z" fill="#f2dbab"/>
+    <path d="M90 34 Q100 24 110 32 Q118 22 128 30 Q140 22 150 34" stroke="#f9ecd2" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M86 104 Q88 82 120 80 Q152 82 154 104 Q152 132 120 136 Q88 132 86 104Z" fill="#fff6e6"/>
+    <ellipse cx="96" cy="76" rx="8" ry="8.5" fill="#2a1a0e"/><ellipse cx="144" cy="76" rx="8" ry="8.5" fill="#2a1a0e"/>
+    <circle cx="99" cy="73" r="2.6" fill="#fff"/><circle cx="147" cy="73" r="2.6" fill="#fff"/>
+    <path d="M86 64 Q96 58 106 64 M134 64 Q144 58 154 64" stroke="#d9b071" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M106 96 Q120 88 134 96 Q134 108 120 110 Q106 108 106 96Z" fill="#4a2a22"/><ellipse cx="114" cy="96" rx="4" ry="2.4" fill="#fff" opacity=".5"/>
+    <path d="M120 110 L120 116" stroke="#4a2a22" stroke-width="3"/>
+    <g class="jaw">
+      <path d="M98 116 Q120 112 142 116 Q138 136 120 138 Q102 136 98 116Z" fill="#3a1d1d"/>
+      <path d="M108 122 Q120 120 132 122 Q132 140 120 142 Q108 140 108 122Z" fill="#ff8fa3"/><path d="M120 124 L120 138" stroke="#e66d84" stroke-width="2"/>
+    </g>
+    <path d="M94 114 Q108 122 120 116 Q132 122 146 114" stroke="#4a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>
   </g>
-</svg><div class="bubble"><p class="iline" hidden>G'day! I'm Monty. Kyle asked me to show you around before you dive in.</p><p class="iline" hidden>This is The Final Plan. All our money lands in one account. The bills and both our debts get paid first, then the rest is ours.</p><p class="iline" hidden>Kyle built it with Claude, so everything we spend and save is in one place.</p><p class="iline" hidden>Up top is Our Way: what we're putting into savings each month, and the fun stuff we're saving for.</p><p class="iline" hidden>Maria, a few numbers need your eyes. Look for the glowing blue tiles, tap ✓ or ✗, and you're done. Righto, let's go!</p></div><div class="intro-dots"><i></i><i></i><i></i><i></i><i></i></div><div class="intro-btns"><button type="button" class="iskip" id="intro-skip">Skip</button><button type="button" class="inext" id="intro-next">Next →</button></div></div></div><div class="tbar" data-draw="task-bar" data-source="tasks"></div><div class="wrap">
+  <g class="stick"><path d="M18 244 Q90 234 150 240 Q190 242 226 226" stroke="#7a4f33" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M150 240 l10 -8 M92 236 l-6 -7" stroke="#7a4f33" stroke-width="4" stroke-linecap="round"/></g>
+</svg><div class="bubble"><p class="iline" hidden>G'day! I'm Monty. Yes, I brought my stick. Kyle asked me to show you around before you dive in.</p><p class="iline" hidden>This is The Final Plan. All our money lands in one account. The bills and both our debts get paid first, then the rest is ours.</p><p class="iline" hidden>Kyle built it with Claude, so everything we spend and save is in one place.</p><p class="iline" hidden>Up top is Our Way: what we're putting into savings each month, and the fun stuff we're saving for.</p><p class="iline" hidden>Maria, a few numbers need your eyes. Look for the glowing blue tiles, tap ✓ or ✗, and you're done. Righto, let's go!</p></div><div class="intro-dots"><i></i><i></i><i></i><i></i><i></i></div><div class="intro-btns"><button type="button" class="iskip" id="intro-skip">Skip</button><button type="button" class="inext" id="intro-next">Next →</button></div></div></div><div class="tbar" data-draw="task-bar" data-source="tasks"></div><div class="wrap">
 <header>
   <h1>Household money flow</h1>
   <div class="meta">Kyle &amp; Maria &middot; All amounts per month, after tax &middot; Everything saves as you type &middot; Figures are saved only in this browser</div>
@@ -598,8 +647,11 @@ dash.calc('projection', {
     msOk().forEach((ms) => {
       const t = mk('div', 'reward');
       const art = ICONS[ms.icon] || '<rect width="120" height="72" fill="#dcebff"/><path d="M60 14 L67 31 L85 31 L71 42 L76 60 L60 49 L44 60 L49 42 L35 31 L53 31Z" fill="#e8a200"/>';
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 120 72'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', ms.label || 'Reward'); svg.innerHTML = art; t.appendChild(svg);
-      const tx = mk('div', 'rt'); tx.append(mk('div', 'rd', '★ ' + (ms.date.length > 7 ? msDate(ms.date) : new Date(ms.date + '-01T00:00:00').toLocaleDateString('en-AU', { month: 'long' }))), mk('div', 'rl', ms.label || '')); t.appendChild(tx);
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 120 72'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', ms.label || 'Reward'); svg.innerHTML = art;
+      const web = [[ms.url, ms.urlText], [ms.url2, ms.url2Text]].filter(([u]) => /^https:\/\//.test(u || ''));
+      const link = (u, cls, text) => { const a = mk('a', cls, text); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+      if (web.length) { const a = link(web[0][0], 'rpic'); a.setAttribute('aria-label', (ms.label || 'Reward') + ': open ' + (web[0][1] || 'website')); a.appendChild(svg); t.appendChild(a); } else t.appendChild(svg);
+      const tx = mk('div', 'rt'); tx.append(mk('div', 'rd', '★ ' + (ms.date.length > 7 ? msDate(ms.date) : new Date(ms.date + '-01T00:00:00').toLocaleDateString('en-AU', { month: 'long' }))), mk('div', 'rl', ms.label || '')); web.forEach(([u, n]) => tx.appendChild(link(u, 'rgo', (n || 'Website') + ' ↗'))); t.appendChild(tx);
       el.appendChild(t);
     });
   });
