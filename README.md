@@ -1,7 +1,14 @@
 # The Final Plan
 
-A simple household money flow dashboard. All income lands in one central pot, the non-negotiables (rent, internet, insurance, childcare) come out first, and the free money left over is split between each person's side: their expenses, debts and pocket money.
+A household money flow dashboard for one central account. Everything lands in the account, the non-negotiables (rent, bills, both people's debts) come out first, and what is left is split between each person's side. It also plans the year ahead month by month, and tracks joint savings and the rewards you are saving for.
 
-Open `index.html` in a browser, or view it on GitHub Pages. Click any name or amount to change it, or add and remove boxes. Every amount is per month. Figures are saved only in the browser you use, so nothing you type is uploaded.
+Open `index.html` in a browser, or view it on GitHub Pages. Click any name or amount to change it. Figures are saved only in the browser you use, so nothing you type is uploaded.
+
+## What's on the page
+
+- **Our Way:** joint savings deposits as bars, the savings balance as a line, and rewards as stars with picture tiles.
+- **This month:** money in, non-negotiables, free money, what's left at month end, and how much to put on the credit card if you come up short.
+- **Money in vs expenses:** income by source each month against planned expenses.
+- **Non-negotiables, joint savings, money in, each side, the year ahead, one-offs and month by month.**
 
 The figures in this repository are blank on purpose, because the repository is public.

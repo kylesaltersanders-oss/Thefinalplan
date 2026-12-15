@@ -1,206 +1,548 @@
 <!DOCTYPE html>
-<html lang="en-AU">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Household money flow</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Final Plan: household money flow</title>
+<style>body{margin:0;background:#f5f6f8}@media (prefers-color-scheme:dark){body{background:#0f1117}}</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+/* Standalone runtime: stores everything in this browser (localStorage). Nothing is uploaded. */
+(function () {
+  const KEY = 'thefinalplan-v2';
+  const SEED = {"boxes": [{"id": "b01", "section": "income", "name": "Kyle salary", "amount": null, "note": "", "freq": "fortnight", "order": 1}, {"id": "b20", "section": "income", "name": "Kyle commission (normal month)", "amount": null, "note": "", "freq": "month", "order": 1.5, "kind": "commission"}, {"id": "b02", "section": "income", "name": "Maria", "amount": null, "note": "", "freq": "month", "order": 2, "coachAmount": null, "coachFrom": "2027-07"}, {"id": "b30", "section": "nonneg", "name": "Kyle's debts", "amount": null, "note": "", "freq": "month", "order": 2.5}, {"id": "b31", "section": "nonneg", "name": "Maria's debts", "amount": null, "note": "", "freq": "month", "order": 2.6}, {"id": "b32", "section": "nonneg", "name": "Rent", "amount": null, "note": "", "freq": "month", "order": 3}, {"id": "b33", "section": "nonneg", "name": "Internet", "amount": null, "note": "", "freq": "month", "order": 4}, {"id": "b34", "section": "nonneg", "name": "Car insurance", "amount": null, "note": "", "freq": "month", "order": 5}, {"id": "b35", "section": "nonneg", "name": "Childcare", "amount": null, "note": "", "freq": "month", "order": 6}, {"id": "b36", "section": "nonneg", "name": "Groceries", "amount": null, "note": "", "freq": "week", "order": 6.05}, {"id": "b37", "section": "nonneg", "name": "Gas", "amount": null, "note": "", "freq": "month", "order": 7}, {"id": "b38", "section": "nonneg", "name": "Electricity", "amount": null, "note": "", "freq": "month", "order": 8}, {"id": "b39", "section": "nonneg", "name": "Water", "amount": null, "note": "", "freq": "month", "order": 9}, {"id": "b50", "section": "nonneg", "name": "Gym (Kyle)", "amount": null, "note": "", "freq": "week", "order": 20, "group": "Subscriptions"}, {"id": "b51", "section": "nonneg", "name": "Gym (Maria)", "amount": null, "note": "", "freq": "week", "order": 21, "group": "Subscriptions"}, {"id": "b60", "section": "kyle", "name": "Car", "amount": null, "note": "", "freq": "month", "order": 7}, {"id": "b61", "section": "kyle", "name": "Pocket money", "amount": null, "note": "", "freq": "month", "order": 7.5}, {"id": "b62", "section": "maria", "name": "Pocket money", "amount": null, "note": "", "freq": "month", "order": 11}], "events": [], "commission": [], "savings": [{"id": "s01", "month": "2027-01", "amount": 0}, {"id": "s02", "month": "2027-02", "amount": 0}, {"id": "s03", "month": "2027-03", "amount": 0}, {"id": "s04", "month": "2027-04", "amount": 0}, {"id": "s05", "month": "2027-05", "amount": 0}, {"id": "s06", "month": "2027-06", "amount": 0}, {"id": "s07", "month": "2027-07", "amount": 0}, {"id": "s08", "month": "2027-08", "amount": 0}, {"id": "s09", "month": "2027-09", "amount": 0}, {"id": "s10", "month": "2027-10", "amount": 0}, {"id": "s11", "month": "2027-11", "amount": 0}, {"id": "s12", "month": "2027-12", "amount": 0}], "milestones": [{"id": "m1", "date": "2027-01", "label": "New car", "icon": "car"}, {"id": "m2", "date": "2027-05", "label": "Beach holiday", "icon": "beach"}, {"id": "m3", "date": "2027-09", "label": "Adventure weekend", "icon": "mountains"}]};
+  let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!S || !S.boxes) S = SEED;
+  Object.keys(SEED).forEach((k) => { if (!S[k]) S[k] = SEED[k]; });
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const calcs = {}, draws = [];
+  const coll = (path) => path.replace(/^data\/household\//, '').split('/')[0];
+  const redraw = () => draws.forEach(([n, fn]) => document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { fn(el); } catch (e) { console.error(n, e); } }));
+  window.dash = {
+    data(id) { if (S[id]) return { status: 'ok', data: S[id] }; const c = calcs[id]; if (c) { try { return { status: 'ok', data: c.fn(...c.inputs.map((i) => dash.data(i).data || [])) }; } catch (e) { return { status: 'error', error: String(e) }; } } return { status: 'missing' }; },
+    calc(id, o) { calcs[id] = o; },
+    draw(n, fn) { if (!fn) { redraw(); return; } draws.push([n, fn]); },
+    onData() {},
+  };
+  const db = {
+    doc(path) { const parts = path.split('/'), id = parts.pop(), c = coll(path); const list = S[c] || (S[c] = []);
+      return { async update(p) { const d = list.find((x) => x.id === id); if (d) Object.assign(d, p); persist(); setTimeout(redraw); },
+               async set(p) { const i = list.findIndex((x) => x.id === id); const d = Object.assign({ id }, p); if (i >= 0) list[i] = d; else list.push(d); persist(); setTimeout(redraw); },
+               async delete() { const i = list.findIndex((x) => x.id === id); if (i >= 0) list.splice(i, 1); persist(); setTimeout(redraw); } }; },
+    collection(path) { const c = coll(path); const list = S[c] || (S[c] = []);
+      return { async add(p) { list.push(Object.assign({ id: 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, p)); persist(); setTimeout(redraw); } }; },
+  };
+  window.claude = { use: async () => db };
+  window.addEventListener('load', redraw);
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(redraw, 150); });
+})();
+</script></head><body><div id="dash-root">
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
 <style>
-:root{--color-fg:#1f1e1d;--color-fg-muted:#6b6862;--color-bg:#ffffff;--color-panel:#faf9f7;--color-border-line:#e3e0da;--color-ok:#2f7d4f;--color-warn:#b5651d;--color-bad:#b3261e;
---font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
---cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:20px;--cds-font-size-title:32px;--cds-font-weight-medium:600;
---cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:32px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;--cds-radius:12px}
-@media (prefers-color-scheme: dark){:root{--color-fg:#ecebe8;--color-fg-muted:#a3a09a;--color-bg:#1c1b1a;--color-panel:#262523;--color-border-line:#3a3835;--color-ok:#6cc08b;--color-warn:#e0a060;--color-bad:#f08a80}}
-body{margin:0;padding:24px 16px;background:var(--color-bg)}
-.mf .toolbar{display:flex;gap:8px;justify-content:center;margin-top:24px}
-.mf .toolbar button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);cursor:pointer}
-
-.mf{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;align-items:center;max-width:1000px;margin:0 auto}
-.mf h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0;text-align:center}
-.mf .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 var(--cds-gap-lg);text-align:center}
-.mf .tier{width:100%;display:flex;flex-direction:column;align-items:center}
-.mf .lbl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--cds-gap-sm);text-align:center}
-.mf .drip{width:2px;height:28px;background:var(--color-border-line);margin:var(--cds-gap-xs) auto var(--cds-gap-sm);position:relative}
-.mf .drip::after{content:"";position:absolute;left:-5px;bottom:-8px;border:6px solid transparent;border-top-color:var(--color-border-line)}
-.mf .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);box-sizing:border-box}
-.mf .pool, .mf .free{width:min(460px,100%);text-align:center}
-.mf .big{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin-top:var(--cds-gap-sm)}
-.mf .lines{display:flex;flex-direction:column;gap:var(--cds-gap-md);margin-top:var(--cds-gap-md);text-align:left}
-.mf .line{display:flex;gap:var(--cds-gap-md);align-items:center;justify-content:space-between}
-.mf .line .who{font-weight:var(--cds-font-weight-medium)}
-.mf .tba{color:var(--color-warn);font-size:var(--cds-font-size-caption)}
-.mf .boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md);width:100%}
-.mf .box{display:flex;flex-direction:column;gap:var(--cds-gap-xs);position:relative;padding:var(--cds-pad-md)}
-.mf .nm{font:inherit;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);color:var(--color-fg);background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 4px;margin-left:-5px;width:calc(100% - 24px)}
-.mf .nm:hover, .mf .nm:focus{border-color:var(--color-border-line)}
-.mf .amtw{display:flex;align-items:baseline;gap:4px}
-.mf .amtw span{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-heading);color:var(--color-fg-muted)}
-.mf .amt{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-heading);font-variant-numeric:tabular-nums;color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:6px;padding:2px 6px;width:100%;min-width:0;box-sizing:border-box}
-.mf .per{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.mf .box.empty .amt{border-color:var(--color-warn)}
-.mf .rm{position:absolute;top:6px;right:6px;background:transparent;border:1px solid transparent;color:var(--color-fg-muted);cursor:pointer;font-size:12px;padding:1px 6px;border-radius:6px}
-.mf .rm.arm{color:var(--color-bad);border-color:var(--color-bad);font-size:11px;background:var(--color-panel)}
-.mf .add{background:transparent;border:1px dashed var(--color-border-line);border-radius:var(--cds-radius);color:var(--color-fg-muted);font:inherit;font-size:var(--cds-font-size-caption);cursor:pointer;padding:var(--cds-pad-md);min-height:70px}
-.mf .add:hover{color:var(--color-fg);border-color:var(--color-fg-muted)}
-.mf .free{border-width:2px}
-.mf .good{color:var(--color-ok)} .mf .bad{color:var(--color-bad)}
-.mf .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg);width:100%}
-.mf .side{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
-.mf .side h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0;display:flex;justify-content:space-between;align-items:baseline}
-.mf .side h2 .tot{font-family:var(--font-anthropic-serif);font-weight:400;font-variant-numeric:tabular-nums}
-.mf .side .boxes{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-.mf .msg{font-size:var(--cds-font-size-caption);color:var(--color-bad);text-align:center;margin-top:var(--cds-gap-md)}
-
+#dash-root{--dash-gutter:0}
+.hb{--bg:#f5f6f8;--card:#fff;--hover:#f0f1f4;--input:#f8f9fb;--fg:#1a1d27;--dim:#5c6078;--muted:#6b6f85;--accent:#3b72d9;--green:#16a366;--green-bg:rgba(22,163,102,.09);--red:#dc4545;--red-bg:rgba(220,69,69,.09);--amber:#c98500;--amber-bg:rgba(217,150,10,.1);--border:#e2e4ea;--border-l:#ecedf0;
+  background:var(--bg);color:var(--fg);font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:0 16px 48px}
+@media (prefers-color-scheme:dark){.hb{--bg:#0f1117;--card:#1a1d27;--hover:#222531;--input:#14161e;--fg:#e2e4ea;--dim:#8b8fa3;--muted:#5c6078;--accent:#4f8cff;--green:#34d399;--green-bg:rgba(52,211,153,.12);--red:#f87171;--red-bg:rgba(248,113,113,.12);--amber:#fbbf24;--amber-bg:rgba(251,191,36,.12);--border:#2a2d3a;--border-l:#262935}}
+.hb *{box-sizing:border-box}
+.hb{overflow-x:hidden}
+.hb .card, .hb .chart{max-width:100%}
+.hb .row2 input.amt{flex:1 1 auto;min-width:84px}
+.hb .row2 select{padding:5px 4px}
+.hb .chart svg{display:block;max-width:100%}
+.hb .wrap{max-width:1240px;margin:0 auto}
+.hb header{padding:22px 0 14px;border-bottom:1px solid var(--border)}
+.hb h1{font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.hb .meta{margin-top:4px;font-size:12px;color:var(--dim)}
+.hb h2{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:28px 0 4px}
+.hb .note{font-size:12px;color:var(--dim);margin:0 0 12px;max-width:78ch}
+.hb .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.hb .tile{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;position:relative}
+.hb .tile .k{font-size:11.5px;font-weight:600;color:var(--fg);text-transform:uppercase;letter-spacing:.06em}
+.hb .tile .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.hb .tile .s{font-size:12px;color:var(--dim);margin-top:3px}
+.hb{--violet:#7c4ddb}
+@media (prefers-color-scheme:dark){.hb{--violet:#a78bfa}}
+.hb #ourway .chart{background:var(--card);border:1px solid var(--border);border-radius:8px}
+.hb .key{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.hb .reward{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.hb .reward svg{display:block;width:100%;height:auto}
+.hb .reward .rt{padding:8px 10px 10px}
+.hb .reward .rd{font-size:11px;font-weight:700;color:var(--star);text-transform:uppercase;letter-spacing:.06em}
+.hb .reward .rl{font-size:13.5px;font-weight:700;line-height:1.3;margin-top:2px}
+.hb .key span{white-space:nowrap}
+.hb .key b{color:var(--star);margin-right:6px;font-size:15px}
+.hb .key em{font-style:normal;color:var(--dim);font-weight:500;margin-right:6px}
+.hb{--star:#e8a200}
+.hb h2.fancy{font-family:"Snell Roundhand","Segoe Script","Brush Script MT","Apple Chancery",cursive;font-size:40px;font-weight:700;text-transform:none;letter-spacing:0;line-height:1.1;margin:14px 0 6px;background:linear-gradient(90deg,#1747b8,#2f7cf6 55%,#4cc3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hb .chart:has(svg){min-height:0}
+.hb .panel{background:var(--hover);border:1px solid var(--border);border-radius:10px;padding:2px 14px 14px;margin-top:22px}
+.hb .panel h2{margin-top:12px}
+.hb #sv-top{margin-bottom:12px;max-width:340px}
+.hb .sv-months{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.hb .sv-months input{width:100%;margin-top:6px;text-align:right;font-weight:700;font-size:15px}
+.hb .tile .warn{color:var(--red);font-size:11.5px;margin-top:3px}
+.hb #top{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.hb .tile.cur{border-color:var(--accent)}
+.hb .g{color:var(--green)} .hb .r{color:var(--red)} .hb .a{color:var(--amber)}
+.hb .mbar{height:5px;border-radius:3px;background:var(--hover);margin-top:8px;overflow:hidden}
+.hb .mbar span{display:block;height:100%}
+.hb .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 0;overflow-x:auto}
+.hb table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hb th{text-align:left;font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;padding:8px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+.hb td{padding:8px 12px;border-bottom:1px solid var(--border-l);vertical-align:middle;white-space:nowrap}
+.hb tr:last-child td{border-bottom:none}
+.hb .num{text-align:right}
+.hb tr.tot td{font-weight:600;background:var(--hover)}
+.hb .badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap}
+.hb .b-in{background:var(--green-bg);color:var(--green)} .hb .b-out{background:var(--red-bg);color:var(--red)} .hb .b-maybe{background:var(--hover);color:var(--dim);border:1px dashed var(--border)}
+.hb input, .hb select{background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font:inherit;font-size:12px;min-width:0}
+.hb input:focus, .hb select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hb input.amt{width:100%;text-align:right;font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;padding:4px 8px}
+.hb input.sm{width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.hb input.nm{background:transparent;border-color:transparent;font-size:14.5px;font-weight:700;color:var(--fg);text-transform:uppercase;letter-spacing:.04em;padding:2px 4px;margin-left:-5px;width:calc(100% - 22px)}
+.hb input.nm:hover, .hb input.nm:focus{border-color:var(--border)}
+.hb .row2{display:flex;gap:6px;align-items:center;margin-top:6px}
+.hb .row2 select{flex:0 0 auto}
+.hb .tile.empty input.amt{border-color:var(--amber)}
+.hb .rm{position:absolute;top:8px;right:8px;background:transparent;border:1px solid transparent;color:var(--muted);cursor:pointer;font-size:11px;padding:0 5px;border-radius:4px;line-height:18px}
+.hb .rm.arm{color:var(--red);border-color:var(--red);background:var(--card)}
+.hb .add{background:transparent;border:1px dashed var(--border);border-radius:8px;color:var(--dim);font:inherit;font-size:12px;cursor:pointer;padding:14px;min-height:64px}
+.hb .add:hover{color:var(--fg);border-color:var(--dim)}
+.hb .group{grid-column:1/-1}
+.hb .subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:10px}
+.hb .sub{background:var(--input);border:1px solid var(--border-l);border-radius:6px;padding:8px 10px;position:relative}
+.hb .sub input.amt{font-size:14px}
+.hb .flow{display:flex;justify-content:center;color:var(--muted);font-size:16px;margin:6px 0 -14px}
+.hb .lines{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.hb .line{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.hb .line .who{font-weight:600}
+.hb .line .s{font-size:11.5px;color:var(--dim)}
+.hb .line .tba{color:var(--amber)}
+.hb .line .amtw{flex:0 0 200px}
+.hb .sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.hb .side{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.hb .side .head{display:flex;justify-content:space-between;align-items:baseline}
+.hb .side .head b{font-size:15px}
+.hb .side .head span{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.hb .side .tiles{margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.hb .side .tile{background:var(--input)}
+.hb .chart{position:relative;min-height:240px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 6px 4px;margin-bottom:12px}
+.hb .chart svg text{font-size:11px;fill:var(--muted);font-family:inherit}
+.hb .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:6px;padding:6px 10px;font-size:12px;white-space:nowrap;z-index:5}
+.hb .msg{font-size:12px;color:var(--red);margin-top:8px}
+.hb .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--dim);margin:-4px 0 8px}
+.hb .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.hb .maria-plan{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:var(--dim)}
+.hb .maria-plan input{width:110px;text-align:right}
+.hb .ends{font-size:10.5px;color:var(--muted)}
 </style>
-</head>
-<body>
 
-
-<div class="mf">
+<div class="hb"><div class="wrap">
+<header>
   <h1>Household money flow</h1>
-  <p class="sub">All amounts are per month. Click any name or amount to change it; it saves straight away.</p>
+  <div class="meta">Kyle &amp; Maria &middot; All amounts per month, after tax &middot; Everything saves as you type &middot; Figures are saved only in this browser</div>
+</header>
 
-  <div class="tier" id="income">
-    <div class="card pool" id="income-box">
-      <div class="lbl">Money in</div>
-      <div class="lines" data-draw="income-lines"></div>
-      <div class="big" data-draw="income-total">—</div>
-      <div class="per">total coming in</div>
-    </div>
-  </div>
+<section class="panel" id="ourway"><h2 class="fancy">Our Way</h2>
+<p class="note">Bars are what we put into joint savings each month. The line is the savings balance, and the stars are our rewards along the way.</p>
+<div class="chart" id="ourway-chart" data-embeddable data-draw="ourway-chart" data-source="projection"></div>
+<div class="key" data-draw="ourway-key" data-source="milestones"></div>
+</section>
 
-  <div class="drip"></div>
+<section class="panel"><h2>This month</h2>
+<div class="tiles" id="top">
+  <div class="tile" id="t-in" data-embeddable><div class="k">Money in</div><div class="v dash-skeleton" data-draw="t-in" data-source="totals" data-field="income" data-row="0">—</div><div class="s">Salary, normal commission, Maria</div></div>
+  <div class="tile" id="t-nn" data-embeddable><div class="k">Non-negotiables</div><div class="v dash-skeleton" data-draw="t-nn" data-source="totals" data-field="nonneg" data-row="0">—</div><div class="s">Bills and both debts, paid first</div></div>
+  <div class="tile" id="t-free" data-embeddable><div class="k">Free money</div><div class="v dash-skeleton" data-draw="t-free" data-source="totals" data-field="free" data-row="0">—</div><div class="s">After non-negotiables</div></div>
+  <div class="tile cur" id="t-left" data-embeddable><div class="k">Left at month end</div><div class="v dash-skeleton" data-draw="t-left" data-source="totals" data-field="left" data-row="0">—</div><div class="s" data-draw="t-left-s">—</div></div>
+  <div class="tile" id="t-cc" data-embeddable><div class="k">Place on credit card</div><div class="v a" data-draw="t-cc" data-source="totals" data-field="left" data-row="0">—</div><div class="s" data-draw="t-cc-s">—</div></div>
+</div></section>
 
-  <div class="tier" id="nonneg">
-    <div class="lbl">Non-negotiables, paid first: <b data-draw="nonneg-total">—</b></div>
-    <div class="boxes" data-draw="nonneg-boxes"></div>
-  </div>
+<h2>Money in vs expenses, 2027</h2>
+<p class="note">Bars are money in each month: Kyle's salary, Kyle's commission on the dates it is paid, and Maria's coaching income once she starts. The red line is planned expenses (non-negotiables plus both sides); the purple line is the joint savings balance. Commission comes from the payments you list (none yet).</p>
+<div class="chart" id="flow-chart" data-embeddable data-draw="flow-chart" data-source="projection"></div>
+<div class="legend"><span><i style="background:var(--accent)"></i>Kyle salary</span><span><i style="background:var(--green)"></i>Kyle commission</span><span><i style="background:var(--green);opacity:.3"></i>Possible, not counted</span><span><i style="background:var(--amber)"></i>Maria coaching</span><span><i style="background:var(--red);height:3px;vertical-align:3px"></i>Expenses</span><span><i style="background:var(--violet);height:3px;vertical-align:3px"></i>Joint savings balance</span></div>
 
-  <div class="drip"></div>
-
-  <div class="tier" id="free">
-    <div class="card free">
-      <div class="lbl">Free money left over</div>
-      <div class="big" data-draw="free-total">—</div>
-      <div class="per">after non-negotiables</div>
-    </div>
-  </div>
-
-  <div class="drip"></div>
-
-  <div class="sides" id="sides">
-    <div class="side card" id="kyle">
-      <h2>Kyle <span class="tot" data-draw="kyle-total">—</span></h2>
-      <div class="boxes" data-draw="kyle-boxes"></div>
-    </div>
-    <div class="side card" id="maria">
-      <h2>Maria <span class="tot" data-draw="maria-total">—</span></h2>
-      <div class="boxes" data-draw="maria-boxes"></div>
-    </div>
-  </div>
-
-  <div class="drip"></div>
-
-  <div class="tier" id="left">
-    <div class="card free">
-      <div class="lbl">Left at the end of the month</div>
-      <div class="big" data-draw="left-total">—</div>
-      <div class="per">after both sides</div>
-    </div>
-  </div>
-
-  <div class="toolbar"><button type="button" id="reset">Reset to starter figures</button></div>
-  <p class="msg" id="unsaved" hidden>That wasn't saved. Your browser blocked saving (local storage).</p>
+<h2>Non-negotiables</h2>
+<p class="note">Taken out as soon as money lands. Click a name or amount to change it; pick weekly or monthly and it converts.</p>
+<div class="tiles" data-draw="nonneg-boxes" data-source="boxes"></div>
+<section class="panel" id="savings"><h2>Joint savings</h2>
+<p class="note">Money moved from the central account into joint savings. Type a deposit into any month; it comes out of the running total below and builds the savings balance.</p>
+<div class="tiles" id="sv-top">
+  <div class="tile cur"><div class="k">Saved by December 2027</div><div class="v g" data-draw="sv-total" data-source="projection" data-field="savings" data-row="11">—</div><div class="s">Total deposits for the year</div></div>
 </div>
+<div class="tiles sv-months" data-draw="savings-months" data-source="projection"></div>
+</section>
+<div class="flow">&#9660;</div>
 
+<h2>Money in</h2>
+<p class="note">Everything lands in the central account; the non-negotiables above come out first.</p>
+<div class="tile" id="income"><div class="lines" data-draw="income-lines" data-source="boxes"></div></div>
+<div class="flow">&#9660;</div>
+
+<h2>Each side</h2>
+<div class="sides">
+  <div class="side" id="kyle"><div class="head"><b>Kyle</b><span data-draw="kyle-total" data-source="totals" data-field="kyle" data-row="0">—</span></div><div class="tiles" data-draw="kyle-boxes" data-source="boxes"></div></div>
+  <div class="side" id="maria"><div class="head"><b>Maria</b><span data-draw="maria-total" data-source="totals" data-field="maria" data-row="0">—</span></div><div class="tiles" data-draw="maria-boxes" data-source="boxes"></div></div>
+</div>
+<p class="msg" id="unsaved" hidden>That wasn't saved. Only people with edit access to this page can change the figures.</p>
+
+<h2>The year ahead</h2>
+<p class="note">Each month's plan above, plus one-off money in or out below. Boxes with an end month drop out after it. Running total starts at $0 in January 2027.</p>
+<div class="tiles" id="ahead">
+  <div class="tile" id="a-jan" data-embeddable><div class="k">End of January</div><div class="v dash-skeleton" data-draw="a-jan" data-source="projection" data-field="balance" data-where="month=2027-01">—</div><div class="s">Running total, end of January</div></div>
+  <div class="tile" id="a-mo" data-embeddable><div class="k">Each month from Feb</div><div class="v dash-skeleton" data-draw="a-mo" data-source="projection" data-field="net" data-where="month=2027-02">—</div><div class="s">Left over once debts are gone</div></div>
+  <div class="tile cur" id="a-dec" data-embeddable><div class="k">By December 2027</div><div class="v dash-skeleton" data-draw="a-dec" data-source="projection" data-field="balance" data-where="month=2027-12">—</div><div class="s">Running total if nothing changes</div></div>
+</div>
+<div style="height:12px"></div>
+<div class="chart" id="ahead-chart" data-embeddable data-draw="ahead-chart" data-source="projection"></div>
+<div class="tiles" data-draw="month-tiles" data-source="projection"></div>
+
+<h2>One-offs</h2>
+<p class="note">Lump sums in or out that aren't salary or commission. Untick to leave one out of the running total.</p>
+<div class="card"><table data-source="events" data-row-key="id">
+  <thead><tr><th data-field="include">Count it</th><th data-field="month">Month</th><th data-field="label">What</th><th class="num" data-field="amount">Amount</th><th data-field="note">Note</th><th></th></tr></thead>
+  <tbody data-draw="events-table"></tbody>
+</table></div>
+<div class="row2"><button type="button" class="add" id="add-event" style="min-height:0;padding:6px 12px">+ Add a one-off</button></div>
+
+<h2>Month by month</h2>
+<div class="card"><table data-source="projection" data-row-key="month">
+  <thead><tr><th data-field="label">Month</th><th class="num" data-field="salary">Kyle salary</th><th class="num" data-field="commission">Commission</th><th class="num" data-field="maria">Maria</th><th class="num" data-field="income">Money in</th><th class="num" data-field="out">Planned out</th><th class="num" data-field="oneoff">One-offs</th><th class="num" data-field="net">Net</th><th class="num" data-field="balance">Running total</th></tr></thead>
+  <tbody data-draw="proj-table"></tbody>
+</table></div>
+</div></div>
 
 <script>
-// Household money flow: income drips through non-negotiables, then each person's side.
-// Figures are saved in this browser (localStorage). All amounts are per month.
-(function () {
-  const KEY = 'household-money-flow-v1';
-  const STARTER = [
-    { id: 'b01', section: 'income', name: 'Kyle', amount: 0, note: 'Take-home pay' },
-    { id: 'b02', section: 'income', name: 'Maria', amount: null, note: 'TBA' },
-    { id: 'b03', section: 'nonneg', name: 'Rent', amount: 0, note: '' },
-    { id: 'b04', section: 'nonneg', name: 'Internet', amount: 0, note: '' },
-    { id: 'b05', section: 'nonneg', name: 'Insurance', amount: 0, note: '' },
-    { id: 'b06', section: 'nonneg', name: 'Childcare', amount: 0, note: '' },
-    { id: 'b07', section: 'kyle', name: 'Car', amount: 0, note: '' },
-    { id: 'b08', section: 'kyle', name: 'Debts', amount: 0, note: 'per month in repayments' },
-    { id: 'b09', section: 'kyle', name: 'Pocket money', amount: 0, note: '' },
-    { id: 'b10', section: 'maria', name: 'Mortgages & expenses', amount: 0, note: '' },
-    { id: 'b11', section: 'maria', name: 'Pocket money', amount: 0, note: '' },
-  ].map((b, i) => ({ ...b, order: i + 1 }));
+window.hb = {
+  money(value, placeholder, allowBlank, onSave) {
+    const i = document.createElement('input'); i.type = 'text'; i.inputMode = 'decimal'; i.placeholder = placeholder;
+    const show = (v) => (v == null || v === '' || (!allowBlank && !Number(v))) ? '' : '$' + Number(v).toLocaleString('en-AU', { maximumFractionDigits: 2 });
+    i.value = show(value);
+    i.addEventListener('focus', () => { i.value = (value == null || (!allowBlank && !Number(value))) ? '' : String(value); i.select(); });
+    i.addEventListener('blur', () => { i.value = show(value); });
+    i.addEventListener('change', () => { const raw = i.value.replace(/[^0-9.\-]/g, ''); const v = raw === '' ? (allowBlank ? null : 0) : Number(raw); if (isNaN(v)) return; value = v; onSave(v); });
+    return i;
+  },
+  F: { week: 52 / 12, fortnight: 26 / 12, month: 1, year: 1 / 12 },
+  fmt: (v) => (v == null || isNaN(v)) ? '—' : (v < 0 ? '−' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-AU'),
+  async save(op) {
+    let ok = true;
+    try { const db = await claude.use('db'); if (!db) throw new Error('no db'); await op(db); } catch (e) { ok = false; }
+    document.querySelectorAll('#unsaved').forEach((p) => { p.hidden = ok; });
+    return ok;
+  },
+};
 
-  let boxes;
-  try { boxes = JSON.parse(localStorage.getItem(KEY)) || STARTER.map((b) => ({ ...b })); } catch (e) { boxes = STARTER.map((b) => ({ ...b })); }
-  const fmt = (v) => (v == null || isNaN(v)) ? '—' : '$' + Math.round(v).toLocaleString('en-AU');
-  const persist = () => { let ok = true; try { localStorage.setItem(KEY, JSON.stringify(boxes)); } catch (e) { ok = false; } document.getElementById('unsaved').hidden = ok; };
-  const q = (name) => document.querySelector('[data-draw="' + name + '"]');
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const upd = (id, patch) => { boxes = boxes.map((b) => b.id === id ? { ...b, ...patch } : b); persist(); render(); };
-
-  function totals() {
-    const sum = (s) => boxes.filter((b) => b.section === s).reduce((t, b) => t + (Number(b.amount) || 0), 0);
+dash.calc('totals', {
+  title: 'This month, by section',
+  description: 'Each box converted to a monthly amount (weekly × 52/12), summed by section, leaving out boxes whose end month has passed. Free money = money in − non-negotiables; left = free − both sides.',
+  inputs: ['boxes'],
+  fn: (boxes) => {
+    const F = { week: 52 / 12, fortnight: 26 / 12, month: 1, year: 1 / 12 };
+    const d = new Date(), now = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const sum = (s) => boxes.filter((b) => b.section === s && !(b.endsAfter && now > b.endsAfter)).reduce((t, b) => t + (Number(b.amount) || 0) * (F[b.freq] ?? 1), 0);
     const income = sum('income'), nonneg = sum('nonneg'), kyle = sum('kyle'), maria = sum('maria');
-    return { income, nonneg, free: income - nonneg, kyle, maria, left: income - nonneg - kyle - maria };
-  }
+    return [{ income, nonneg, free: income - nonneg, kyle, maria, left: income - nonneg - kyle - maria }];
+  },
+});
 
-  function amountInput(b, placeholder, allowBlank) {
-    const w = el('div', 'amtw'); const i = el('input', 'amt');
-    i.type = 'number'; i.min = '0'; i.step = '1'; i.placeholder = placeholder;
-    i.value = allowBlank ? (b.amount ?? '') : (Number(b.amount) ? b.amount : '');
-    i.setAttribute('aria-label', b.name + ' per month');
-    i.addEventListener('change', () => upd(b.id, { amount: i.value === '' ? (allowBlank ? null : 0) : Number(i.value) }));
-    w.append(el('span', null, '$'), i); return w;
-  }
-
-  function drawIncome() {
-    const c = q('income-lines'); c.replaceChildren();
-    boxes.filter((b) => b.section === 'income').sort((a, b) => a.order - b.order).forEach((b) => {
-      const line = el('div', 'line'); const left = el('div');
-      left.appendChild(el('div', 'who', b.name));
-      if (b.note) left.appendChild(el('div', b.amount ? 'per' : 'tba', b.note));
-      const w = amountInput(b, 'TBA', true); w.style.flex = '0 0 150px';
-      line.append(left, w); c.appendChild(line);
+dash.calc('projection', {
+  title: 'Year ahead, month by month',
+  description: 'For each month of 2027: income boxes (the normal-month commission box is replaced by commission actually expected that month; Maria uses her coaching amount from her start month), minus deposits into joint savings, minus planned expenses (boxes with an end month drop out after it), plus ticked one-offs, with a running total from $0.',
+  inputs: ['boxes', 'events', 'commission', 'savings'],
+  fn: (boxes, events, commission, savings) => {
+    const F = { week: 52 / 12, fortnight: 26 / 12, month: 1, year: 1 / 12 };
+    const mon = (b, m) => (b.endsAfter && m > b.endsAfter) ? 0 : (Number(b.amount) || 0) * (F[b.freq] ?? 1);
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    let bal = 0, sv = 0;
+    return names.map((n, i) => {
+      const m = '2027-' + String(i + 1).padStart(2, '0');
+      const inc = boxes.filter((b) => b.section === 'income');
+      const salary = inc.filter((b) => b.kind !== 'commission' && !b.coachFrom).reduce((t, b) => t + mon(b, m), 0);
+      const comm = commission.filter((c) => (c.date || '').slice(0, 7) === m);
+      const commissionIn = comm.filter((c) => c.status !== 'possible').reduce((t, c) => t + (Number(c.net) || 0), 0);
+      const possible = comm.filter((c) => c.status === 'possible').reduce((t, c) => t + (Number(c.net) || 0), 0);
+      const maria = inc.filter((b) => b.coachFrom).reduce((t, b) => t + (m >= b.coachFrom ? (Number(b.coachAmount) || 0) : (Number(b.amount) || 0)), 0);
+      const income = salary + commissionIn + maria;
+      const out = boxes.filter((b) => b.section !== 'income').reduce((t, b) => t + mon(b, m), 0);
+      const oneoff = events.filter((e) => e.include && e.month === m).reduce((t, e) => t + (Number(e.amount) || 0), 0);
+      const saved = (savings || []).filter((x) => x.month === m).reduce((t, x) => t + (Number(x.amount) || 0), 0);
+      const net = income - out + oneoff - saved; bal += net; sv += saved;
+      return { month: m, label: n + ' 2027', salary, commission: commissionIn, possible, maria, income, out, oneoff, saved, savings: sv, net, balance: bal };
     });
-  }
+  },
+});
 
-  function drawBoxes(name, section) {
-    const c = q(name); c.replaceChildren();
-    boxes.filter((b) => b.section === section).sort((a, b) => a.order - b.order).forEach((b) => {
-      const box = el('div', 'card box' + (Number(b.amount) ? '' : ' empty'));
-      const nm = el('input', 'nm'); nm.value = b.name; nm.setAttribute('aria-label', 'Name');
-      nm.addEventListener('change', () => upd(b.id, { name: nm.value.trim() || b.name }));
-      const x = el('button', 'rm', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + b.name);
-      x.addEventListener('click', () => {
-        if (!x.classList.contains('arm')) { x.classList.add('arm'); x.textContent = 'Remove?'; setTimeout(() => { x.classList.remove('arm'); x.textContent = '✕'; }, 4000); return; }
-        boxes = boxes.filter((o) => o.id !== b.id); persist(); render();
-      });
-      box.append(x, nm, amountInput(b, '0', false), el('div', 'per', b.note || 'per month'));
-      c.appendChild(box);
-    });
-    const add = el('button', 'add', '+ Add a box'); add.type = 'button';
-    add.addEventListener('click', () => { boxes.push({ id: 'b' + Date.now(), section, name: 'New item', amount: 0, note: '', order: Date.now() }); persist(); render(); });
-    c.appendChild(add);
-  }
+(function () {
+  const H = window.hb;
+  const boxesOk = () => { const t = dash.data('boxes'); return t.status === 'ok' ? t.data : null; };
+  const upd = (id, patch) => H.save((db) => db.doc('data/household/boxes/' + id).update(patch));
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const sortB = (a, b) => (a.order || 0) - (b.order || 0);
+  const per = (b) => (Number(b.amount) || 0) * (H.F[b.freq] ?? 1);
 
-  function render() {
-    drawIncome(); drawBoxes('nonneg-boxes', 'nonneg'); drawBoxes('kyle-boxes', 'kyle'); drawBoxes('maria-boxes', 'maria');
-    const t = totals();
-    [['income-total', 'income'], ['nonneg-total', 'nonneg'], ['free-total', 'free', 1], ['kyle-total', 'kyle'], ['maria-total', 'maria'], ['left-total', 'left', 1]].forEach(([n, f, signed]) => {
-      const e = q(n); e.textContent = fmt(t[f]);
-      if (signed) { e.classList.toggle('bad', t[f] < 0); e.classList.toggle('good', t[f] >= 0); }
-    });
-  }
-
-  document.getElementById('reset').addEventListener('click', (ev) => {
-    const b = ev.currentTarget;
-    if (b.dataset.arm !== '1') { b.dataset.arm = '1'; b.textContent = 'Click again to reset'; setTimeout(() => { b.dataset.arm = ''; b.textContent = 'Reset to starter figures'; }, 4000); return; }
-    boxes = STARTER.map((o) => ({ ...o })); persist(); render(); b.dataset.arm = ''; b.textContent = 'Reset to starter figures';
+  const tot = (name, field, signed) => dash.draw(name, (el) => {
+    const t = dash.data('totals');
+    if (t.status !== 'loading') el.classList.remove('dash-skeleton');
+    const r = t.status === 'ok' && Array.isArray(t.data) ? t.data[0] : null;
+    const v = r ? r[field] : null;
+    el.textContent = H.fmt(v);
+    if (signed) { el.classList.toggle('r', v != null && v < 0); el.classList.toggle('g', v != null && v >= 0); }
   });
-  render();
+  tot('t-in', 'income'); tot('t-nn', 'nonneg'); tot('t-free', 'free', true); tot('t-left', 'left', true); tot('kyle-total', 'kyle'); tot('maria-total', 'maria');
+  dash.draw('t-cc', (el) => { const t = dash.data('totals'); const r = t.status === 'ok' ? t.data[0] : null; el.textContent = !r ? '—' : '$' + Math.round(Math.max(0, -r.left)).toLocaleString('en-AU'); });
+  dash.draw('t-cc-s', (el) => { const t = dash.data('totals'); const r = t.status === 'ok' ? t.data[0] : null; el.textContent = !r ? '—' : r.left < 0 ? 'Covers this month\'s shortfall' : 'Nothing needed this month'; });
+  dash.draw('t-left-s', (el) => { const t = dash.data('totals'); const r = t.status === 'ok' ? t.data[0] : null; el.textContent = !r ? '—' : r.left < 0 ? 'Short this month' : 'Spare this month'; });
+
+  function amountRow(b, opts) {
+    const row = mk('div', 'row2');
+    const i = H.money(b.amount, opts.placeholder || '$0', opts.allowBlank, (v) => upd(b.id, { amount: v })); i.className = 'amt'; i.setAttribute('aria-label', (b.name || 'Amount'));
+    const f = mk('select'); [['week', '/wk'], ['fortnight', '/fn'], ['month', '/mo']].forEach(([v, t]) => f.add(new Option(t, v)));
+    f.value = b.freq || 'month'; f.setAttribute('aria-label', 'How often'); f.addEventListener('change', () => upd(b.id, { freq: f.value }));
+    row.append(i, f); return row;
+  }
+  function removeBtn(b) {
+    const x = mk('button', 'rm', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + (b.name || 'box'));
+    x.addEventListener('click', () => {
+      if (!x.classList.contains('arm')) { x.classList.add('arm'); x.textContent = 'Remove?'; setTimeout(() => { x.classList.remove('arm'); x.textContent = '✕'; }, 4000); return; }
+      H.save((db) => db.doc('data/household/boxes/' + b.id).delete());
+    });
+    return x;
+  }
+  function nameInput(b) { const nm = mk('input', 'nm'); nm.value = b.name || ''; nm.setAttribute('aria-label', 'Name'); nm.addEventListener('change', () => upd(b.id, { name: nm.value.trim() || b.name })); return nm; }
+  function sub(b, cls) {
+    const t = mk('div', cls + (per(b) ? '' : ' empty'));
+    t.append(removeBtn(b), nameInput(b), amountRow(b, {}));
+    const s = mk('div', 's'); s.textContent = (b.freq && b.freq !== 'month' ? H.fmt(per(b)) + ' a month · ' : '') + (b.note || ''); t.appendChild(s);
+    if (b.endsAfter) t.appendChild(mk('div', 'ends', 'Stops after ' + b.endsAfter));
+    return t;
+  }
+  const addBtn = (text, row) => { const a = mk('button', 'add', text); a.type = 'button'; a.addEventListener('click', () => H.save((db) => db.collection('data/household/boxes').add({ amount: 0, note: '', freq: 'month', order: Date.now(), ...row }))); return a; };
+
+  dash.draw('income-lines', (el) => {
+    const r = boxesOk(); el.replaceChildren();
+    if (!r) { el.textContent = dash.data('boxes').status === 'error' ? 'Figures didn\'t load.' : '—'; return; }
+    r.filter((b) => b.section === 'income').sort(sortB).forEach((b) => {
+      const line = mk('div', 'line'); const left = mk('div');
+      left.appendChild(mk('div', 'who', b.name));
+      if (b.note) left.appendChild(mk('div', 's' + (b.amount ? '' : ' tba'), b.note));
+      const w = mk('div', 'amtw'); w.appendChild(amountRow(b, { allowBlank: true, placeholder: 'TBA' }));
+      if (b.coachFrom) {
+        const p = mk('div', 'maria-plan'); p.append('Once coaching:');
+        const ca = H.money(b.coachAmount, '$0', false, (v) => upd(b.id, { coachAmount: v })); ca.setAttribute('aria-label', 'Coaching income per month');
+        const cf = mk('select'); ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].forEach((n, k) => cf.add(new Option('from ' + n + ' 2027', '2027-' + String(k + 1).padStart(2, '0'))));
+        cf.value = b.coachFrom; cf.setAttribute('aria-label', 'Coaching starts'); cf.addEventListener('change', () => upd(b.id, { coachFrom: cf.value }));
+        p.append(ca, ' a month ', cf); left.appendChild(p);
+      }
+      line.append(left, w); el.appendChild(line);
+    });
+  });
+
+  const boxes = (name, section) => dash.draw(name, (el) => {
+    const r = boxesOk(); el.replaceChildren();
+    if (!r) { el.textContent = dash.data('boxes').status === 'error' ? 'Figures didn\'t load.' : '—'; return; }
+    const list = r.filter((b) => b.section === section).sort(sortB);
+    const groups = [...new Set(list.filter((b) => b.group).map((b) => b.group))];
+    list.filter((b) => !b.group).forEach((b) => el.appendChild(sub(b, 'tile')));
+    groups.forEach((g) => {
+      const items = list.filter((b) => b.group === g);
+      const box = mk('div', 'tile group');
+      const k = mk('div', 'k', g); const v = mk('div', 'v', H.fmt(items.reduce((t, b) => t + per(b), 0)));
+      const s = mk('div', 's', items.length + ' items, per month');
+      const subs = mk('div', 'subs'); items.forEach((b) => subs.appendChild(sub(b, 'sub')));
+      subs.appendChild(addBtn('+ Add to ' + g, { section, group: g, name: 'New item' }));
+      box.append(k, v, s, subs); el.appendChild(box);
+    });
+    el.appendChild(addBtn('+ Add a box', { section, name: 'New item' }));
+  });
+  boxes('nonneg-boxes', 'nonneg'); boxes('kyle-boxes', 'kyle'); boxes('maria-boxes', 'maria');
 })();
 </script>
-</body>
-</html>
+
+<script>
+(function () {
+  const H = window.hb;
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const proj = () => { const t = dash.data('projection'); return t.status === 'ok' && Array.isArray(t.data) ? t.data : null; };
+  const one = (name, month, field) => dash.draw(name, (el) => {
+    const t = dash.data('projection'); if (t.status !== 'loading') el.classList.remove('dash-skeleton');
+    const p = proj(); const r = p && p.find((x) => x.month === month);
+    el.textContent = r ? H.fmt(r[field]) : '—';
+    el.classList.toggle('r', !!r && r[field] < 0); el.classList.toggle('g', !!r && r[field] >= 0);
+  });
+  one('a-jan', '2027-01', 'balance'); one('a-mo', '2027-02', 'net'); one('a-dec', '2027-12', 'balance');
+
+  const svDocs = () => { const t = dash.data('savings'); return t.status === 'ok' ? t.data : null; };
+  const msOk = () => { const t = dash.data('milestones'); return t.status === 'ok' ? t.data.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')) : []; };
+  const msDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', d.length > 7 ? { day: 'numeric', month: 'short' } : { month: 'short' });
+  const ICONS = {"car": "<rect width=\"120\" height=\"72\" fill=\"#dcebff\"/><rect y=\"56\" width=\"120\" height=\"16\" fill=\"#9aa3b5\"/><rect y=\"62\" width=\"120\" height=\"2\" fill=\"#fff\" opacity=\".7\"/><path d=\"M12 52 L14 40 Q16 35 23 34 L36 33 L46 22 Q48 20 52 20 L88 20 Q92 20 94 23 L102 33 L106 34 Q110 36 110 42 L110 52 Z\" fill=\"#1f5fd6\"/><path d=\"M50 24 L60 24 L60 33 L41 33 Z M64 24 L84 24 Q87 24 88 26 L94 33 L64 33 Z\" fill=\"#cfe4ff\"/><path d=\"M50 17 L92 17\" stroke=\"#333\" stroke-width=\"2\"/><rect x=\"104\" y=\"40\" width=\"6\" height=\"4\" rx=\"1\" fill=\"#ffd34d\"/><circle cx=\"33\" cy=\"53\" r=\"8\" fill=\"#222\"/><circle cx=\"33\" cy=\"53\" r=\"3.5\" fill=\"#bbb\"/><circle cx=\"89\" cy=\"53\" r=\"8\" fill=\"#222\"/><circle cx=\"89\" cy=\"53\" r=\"3.5\" fill=\"#bbb\"/>", "mountains": "<rect width=\"120\" height=\"72\" fill=\"#cfe7ff\"/><circle cx=\"96\" cy=\"16\" r=\"7\" fill=\"#ffd34d\"/><path d=\"M0 44 Q30 30 60 40 T120 36 L120 72 L0 72Z\" fill=\"#7aa6d8\"/><path d=\"M0 54 Q40 42 70 52 T120 48 L120 72 L0 72Z\" fill=\"#3f73b8\"/><path d=\"M58 52 L60 28 L64 26 L66 52Z M68 52 L70 32 L74 31 L75 52Z M77 52 L78 36 L82 35 L83 52Z\" fill=\"#c98a4b\"/><path d=\"M0 62 Q30 56 60 62 T120 60 L120 72 L0 72Z\" fill=\"#1d4b8f\"/>", "beach": "<rect width=\"120\" height=\"72\" fill=\"#bfe3ff\"/><circle cx=\"92\" cy=\"18\" r=\"10\" fill=\"#ffc531\"/><rect y=\"40\" width=\"120\" height=\"14\" fill=\"#2f8fe0\"/><path d=\"M0 44 Q10 41 20 44 T40 44 T60 44 T80 44 T100 44 T120 44\" stroke=\"#fff\" fill=\"none\" opacity=\".6\"/><path d=\"M0 54 L120 50 L120 72 L0 72Z\" fill=\"#f4d69a\"/><rect x=\"22\" y=\"22\" width=\"2\" height=\"34\" fill=\"#555\"/><rect x=\"24\" y=\"22\" width=\"18\" height=\"4\" fill=\"#c60b1e\"/><rect x=\"24\" y=\"26\" width=\"18\" height=\"4\" fill=\"#ffc400\"/><rect x=\"24\" y=\"30\" width=\"18\" height=\"4\" fill=\"#c60b1e\"/>", "boat": "<rect width=\"120\" height=\"72\" fill=\"#d6ecff\"/><path d=\"M0 46 L120 46 L120 72 L0 72Z\" fill=\"#1c74c9\"/><path d=\"M0 52 Q10 49 20 52 T40 52 T60 52 T80 52 T100 52 T120 52\" stroke=\"#fff\" fill=\"none\" opacity=\".5\"/><path d=\"M36 46 L76 46 L70 54 L42 54Z\" fill=\"#fff\"/><path d=\"M56 14 L56 45 L36 45Z\" fill=\"#fff\" stroke=\"#9ab\" stroke-width=\".8\"/><path d=\"M58 18 L58 45 L74 45Z\" fill=\"#e9f2ff\" stroke=\"#9ab\" stroke-width=\".8\"/><circle cx=\"96\" cy=\"22\" r=\"6\" fill=\"#ff5c8a\"/><path d=\"M96 28 L95 40\" stroke=\"#888\" stroke-width=\".8\"/><circle cx=\"104\" cy=\"28\" r=\"5\" fill=\"#ffd34d\"/><path d=\"M104 33 L101 42\" stroke=\"#888\" stroke-width=\".8\"/>", "parachute": "<rect width=\"120\" height=\"72\" fill=\"#cbe6ff\"/><path d=\"M0 60 Q60 52 120 60 L120 72 L0 72Z\" fill=\"#2f8fe0\"/><path d=\"M0 64 L120 62 L120 72 L0 72Z\" fill=\"#f4d69a\"/><path d=\"M40 28 Q60 4 80 28Z\" fill=\"#ff7a2f\"/><path d=\"M53 28 Q60 6 67 28Z\" fill=\"#fff\"/><path d=\"M40 28 L58 46 M80 28 L62 46 M53 28 L59 46 M67 28 L61 46\" stroke=\"#555\" stroke-width=\".7\"/><circle cx=\"60\" cy=\"47\" r=\"3\" fill=\"#333\"/><path d=\"M60 50 L60 56 M57 52 L63 52\" stroke=\"#333\" stroke-width=\"1.6\"/>", "climb": "<rect width=\"120\" height=\"72\" fill=\"#d4ebff\"/><path d=\"M50 72 L58 10 L86 6 L100 40 L104 72Z\" fill=\"#d07a3a\"/><path d=\"M58 10 L62 40 L56 72 M86 6 L84 30\" stroke=\"#a65a24\" fill=\"none\" stroke-width=\"1.5\"/><path d=\"M72 8 L74 50\" stroke=\"#e33\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><circle cx=\"74\" cy=\"30\" r=\"2.6\" fill=\"#1f5fd6\"/><path d=\"M74 33 L74 39 M74 35 L70 32 M74 35 L78 37 M74 39 L71 43 M74 39 L77 43\" stroke=\"#1f5fd6\" stroke-width=\"1.6\"/><path d=\"M0 62 L120 60 L120 72 L0 72Z\" fill=\"#8bb06a\"/>", "snow": "<rect width=\"120\" height=\"72\" fill=\"#d9eaff\"/><path d=\"M0 50 L26 18 L44 38 L66 10 L92 40 L106 26 L120 40 L120 72 L0 72Z\" fill=\"#5d6f8f\"/><path d=\"M26 18 L20 26 L30 24 L33 28 L36 26Z M66 10 L58 21 L66 19 L71 23 L75 20Z M106 26 L101 32 L108 31Z\" fill=\"#fff\"/><path d=\"M0 56 Q60 50 120 56 L120 72 L0 72Z\" fill=\"#2f7cc9\"/><path d=\"M20 60 L40 60 M70 62 L96 62\" stroke=\"#fff\" opacity=\".5\"/>"};
+  dash.draw('ourway-key', (el) => {
+    el.replaceChildren();
+    msOk().forEach((ms) => {
+      const t = mk('div', 'reward');
+      const art = ICONS[ms.icon] || '<rect width="120" height="72" fill="#dcebff"/><path d="M60 14 L67 31 L85 31 L71 42 L76 60 L60 49 L44 60 L49 42 L35 31 L53 31Z" fill="#e8a200"/>';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 120 72'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', ms.label || 'Reward'); svg.innerHTML = art; t.appendChild(svg);
+      const tx = mk('div', 'rt'); tx.append(mk('div', 'rd', '★ ' + (ms.date.length > 7 ? msDate(ms.date) : new Date(ms.date + '-01T00:00:00').toLocaleDateString('en-AU', { month: 'long' }))), mk('div', 'rl', ms.label || '')); t.appendChild(tx);
+      el.appendChild(t);
+    });
+  });
+  dash.draw('ourway-chart', (el) => {
+    const p = proj(); el.replaceChildren();
+    if (!p) { el.textContent = dash.data('projection').status === 'error' ? 'The chart didn\'t load.' : '—'; return; }
+    const W = Math.max(260, Math.floor(el.getBoundingClientRect().width) - 2) || 600, Hh = 230, m = { t: 26, r: 16, b: 24, l: 46 };
+    const x = d3.scalePoint().domain(p.map((r) => r.month)).range([m.l, W - m.r]).padding(0.4);
+    const y = d3.scaleLinear().domain([0, d3.max(p, (r) => r.savings) || 1000]).nice().range([Hh - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', Hh).attr('viewBox', '0 0 ' + W + ' ' + Hh).style('width', '100%').style('height', 'auto').attr('role', 'img').attr('aria-label', 'Monthly savings deposits as bars, savings balance as a line, rewards marked as stars, 2027');
+    const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+    const k = (v) => v >= 1000 ? '$' + Math.round(v / 1000) + 'K' : '$' + Math.round(v);
+    y.ticks(4).forEach((t) => { svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--border-l)'); svg.append('text').attr('x', m.l - 6).attr('y', y(t) + 4).attr('text-anchor', 'end').text(k(t)); });
+    const bw = Math.min(46, x.step() * 0.55);
+    p.forEach((r) => { if (!r.saved) return;
+      svg.append('rect').attr('x', x(r.month) - bw / 2).attr('width', bw).attr('y', y(r.saved)).attr('height', Math.max(1, y(0) - y(r.saved))).attr('rx', 3).style('fill', 'var(--violet)').style('opacity', 0.28);
+      if (r.saved >= 10000 && y(0) - y(r.saved) > 22) svg.append('text').attr('x', x(r.month)).attr('y', y(r.saved / 2) + 4).attr('text-anchor', 'middle').style('fill', 'var(--violet)').style('font-weight', 600).text(k(r.saved)); });
+    const line = d3.line().x((r) => x(r.month)).y((r) => y(r.savings)).curve(d3.curveMonotoneX);
+    svg.append('path').datum(p).attr('d', line).style('fill', 'none').style('stroke', 'var(--violet)').style('stroke-width', 3);
+    svg.selectAll('circle.p').data(p).join('circle').attr('class', 'p').attr('cx', (r) => x(r.month)).attr('cy', (r) => y(r.savings)).attr('r', 3).style('fill', 'var(--violet)');
+    svg.selectAll('text.m').data(p).join('text').attr('class', 'm').attr('x', (r) => x(r.month)).attr('y', Hh - 6).attr('text-anchor', 'middle').text((r, i) => (W > 420 || i % 2 === 0) ? r.label.slice(0, 3) : '');
+    const last = p[p.length - 1];
+    svg.append('text').attr('x', x(last.month)).attr('y', y(last.savings) - 10).attr('text-anchor', 'end').style('fill', 'var(--violet)').style('font-weight', 700).text(k(last.savings));
+    const star = d3.symbol().type(d3.symbolStar).size(260);
+    const ms = msOk();
+    ms.forEach((s) => {
+      const mon = (s.date || '').slice(0, 7), r = p.find((q) => q.month === mon); if (!r) return;
+      const day = s.date.length > 7 ? Number(s.date.slice(8, 10)) : 1;
+      const i = p.indexOf(r), nx = p[i + 1], f = nx ? (day - 1) / 30 : 0;
+      const cx = x(r.month) + (nx ? (x(nx.month) - x(r.month)) * f : 0), cy = y(r.savings + (nx ? (nx.savings - r.savings) * f : 0));
+      svg.append('path').attr('d', star).attr('transform', 'translate(' + cx + ',' + cy + ')').style('fill', 'var(--star)').style('stroke', 'var(--card)').style('stroke-width', 1.5)
+        .on('mousemove', (ev) => { const [px, py] = d3.pointer(ev, el); tip.style('display', null).style('left', Math.min(px + 12, W - 200) + 'px').style('top', py + 'px').html(''); tip.append('div').style('font-weight', 700).text(s.label); tip.append('div').text(msDate(s.date.length > 7 ? s.date : s.date + '-01') + ' · savings ' + H.fmt(r.savings)); })
+        .on('mouseleave', () => tip.style('display', 'none'));
+    });
+  });
+
+  dash.draw('sv-total', (el) => { const p = proj(); el.textContent = p ? H.fmt(p[11].savings) : '—'; });
+  dash.draw('savings-months', (el) => {
+    const p = proj(), docs = svDocs(); el.replaceChildren();
+    if (!p || !docs) { el.textContent = '—'; return; }
+    p.forEach((r) => {
+      const d = docs.find((x) => x.month === r.month);
+      const t = mk('div', 'tile' + (r.saved ? ' cur' : ''));
+      t.dataset.source = 'projection'; t.dataset.where = 'month=' + r.month;
+      t.append(mk('div', 'k', r.label.replace(' 2027', '')));
+      t.append(mk('div', 's', 'Deposit'));
+      const i = H.money(d ? d.amount : null, '$0', true, (v) => H.save((db) => d ? db.doc('data/household/savings/' + d.id).update({ amount: v || 0 }) : db.collection('data/household/savings').add({ month: r.month, amount: v || 0 })));
+      i.setAttribute('aria-label', 'Deposit into joint savings, ' + r.label); t.appendChild(i);
+      t.append(mk('div', 's', 'Balance ' + H.fmt(r.savings)));
+      if (r.saved && r.balance < 0) t.append(mk('div', 'warn', 'Central account ' + H.fmt(r.balance) + ' after this'));
+      el.appendChild(t);
+    });
+  });
+
+  dash.draw('month-tiles', (el) => {
+    const p = proj(); el.replaceChildren();
+    if (!p) { el.textContent = dash.data('projection').status === 'error' ? 'The projection didn\'t load.' : '—'; return; }
+    const max = Math.max(1, ...p.map((r) => Math.abs(r.balance)));
+    p.forEach((r) => {
+      const t = mk('div', 'tile' + (r.oneoff ? ' cur' : ''));
+      t.dataset.source = 'projection'; t.dataset.where = 'month=' + r.month;
+      t.append(mk('div', 'k', r.label));
+      const v = mk('div', 'v ' + (r.net < 0 ? 'r' : 'g'), H.fmt(r.net)); v.dataset.source = 'projection'; v.dataset.field = 'net'; v.dataset.where = 'month=' + r.month; t.appendChild(v);
+      t.append(mk('div', 's', 'Running total ' + H.fmt(r.balance)));
+      if (r.oneoff) t.append(mk('div', 's', 'Includes one-offs ' + H.fmt(r.oneoff)));
+      if (r.saved) t.append(mk('div', 's', 'To joint savings ' + H.fmt(-r.saved)));
+      const bar = mk('div', 'mbar'); const sp = mk('span'); sp.style.width = Math.round(Math.abs(r.balance) / max * 100) + '%'; sp.style.background = r.balance < 0 ? 'var(--red)' : 'var(--green)'; bar.appendChild(sp); t.appendChild(bar);
+      el.appendChild(t);
+    });
+  });
+
+  dash.draw('ahead-chart', (el) => {
+    const p = proj(); el.replaceChildren();
+    if (!p) { el.textContent = dash.data('projection').status === 'error' ? 'The projection didn\'t load.' : '—'; return; }
+    const W = Math.max(260, Math.floor(el.getBoundingClientRect().width) - 14) || 600, Hh = 220, m = { t: 14, r: 10, b: 22, l: 10 };
+    const x = d3.scaleBand().domain(p.map((r) => r.month)).range([m.l, W - m.r]).padding(0.3);
+    const lo = Math.min(0, d3.min(p, (r) => Math.min(r.net, r.balance))), hi = Math.max(0, d3.max(p, (r) => Math.max(r.net, r.balance)));
+    const y = d3.scaleLinear().domain([lo, hi]).nice().range([Hh - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', Hh).attr('role', 'img').attr('aria-label', 'Monthly net as bars and running total as a line, January to December 2027');
+    const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--border)');
+    svg.selectAll('rect.n').data(p).join('rect').attr('class', 'n').attr('x', (r) => x(r.month)).attr('width', x.bandwidth())
+      .attr('y', (r) => y(Math.max(0, r.net))).attr('height', (r) => Math.max(1, Math.abs(y(r.net) - y(0)))).attr('rx', 2)
+      .style('fill', (r) => r.net < 0 ? 'var(--red)' : 'var(--green)').style('opacity', .35);
+    const line = d3.line().x((r) => x(r.month) + x.bandwidth() / 2).y((r) => y(r.balance));
+    svg.append('path').datum(p).attr('d', line).style('fill', 'none').style('stroke', 'var(--accent)').style('stroke-width', 2.5);
+    svg.selectAll('circle').data(p).join('circle').attr('cx', (r) => x(r.month) + x.bandwidth() / 2).attr('cy', (r) => y(r.balance)).attr('r', 3.5).style('fill', 'var(--accent)');
+    svg.selectAll('text.m').data(p).join('text').attr('class', 'm').attr('x', (r) => x(r.month) + x.bandwidth() / 2).attr('y', Hh - 6).attr('text-anchor', 'middle').text((r, i) => (W > 420 || i % 2 === 0) ? r.label.slice(0, 3) : '');
+    const last = p[p.length - 1];
+    svg.append('text').attr('x', W - m.r).attr('y', Math.max(12, y(last.balance) - 8)).attr('text-anchor', 'end').style('fill', 'var(--accent)').style('font-weight', 700).text(H.fmt(last.balance));
+    svg.selectAll('rect.hit').data(p).join('rect').attr('class', 'hit').attr('x', (r) => x(r.month) - x.step() * x.padding() / 2).attr('width', x.step()).attr('y', 0).attr('height', Hh).style('fill', 'transparent')
+      .on('mousemove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.style('display', null).style('left', Math.min(px + 12, W - 190) + 'px').style('top', py + 'px').html(''); tip.append('div').text(r.label + ': net ' + H.fmt(r.net)); tip.append('div').text('Running total ' + H.fmt(r.balance)); })
+      .on('mouseleave', () => tip.style('display', 'none'));
+  });
+
+  dash.draw('flow-chart', (el) => {
+    const p = proj(); el.replaceChildren();
+    if (!p) { el.textContent = dash.data('projection').status === 'error' ? 'The chart didn\'t load.' : '—'; return; }
+    const W = Math.max(260, Math.floor(el.getBoundingClientRect().width) - 14) || 600, Hh = 260, m = { t: 16, r: 10, b: 22, l: 44 };
+    const x = d3.scaleBand().domain(p.map((r) => r.month)).range([m.l, W - m.r]).padding(0.25);
+    const hi = d3.max(p, (r) => Math.max(r.income + r.possible, r.out, r.savings || 0)) || 1000;
+    const y = d3.scaleLinear().domain([0, hi]).nice().range([Hh - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', Hh).attr('viewBox', '0 0 ' + W + ' ' + Hh).style('width', '100%').style('height', 'auto').attr('role', 'img').attr('aria-label', 'Money in by source as stacked bars and planned expenses as a line, each month of 2027');
+    const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+    const k = (v) => v >= 1000 ? '$' + Math.round(v / 1000) + 'K' : '$' + Math.round(v);
+    y.ticks(4).forEach((t) => { svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--border-l)'); svg.append('text').attr('x', m.l - 6).attr('y', y(t) + 4).attr('text-anchor', 'end').text(k(t)); });
+    const parts = [['salary', 'var(--accent)', 1], ['commission', 'var(--green)', 1], ['maria', 'var(--amber)', 1], ['possible', 'var(--green)', .3]];
+    p.forEach((r) => {
+      let base = 0;
+      parts.forEach(([f, c, o]) => { const v = r[f]; if (!v) return; svg.append('rect').attr('x', x(r.month)).attr('width', x.bandwidth()).attr('y', y(base + v)).attr('height', Math.max(1, y(base) - y(base + v))).style('fill', c).style('opacity', o); base += v; });
+    });
+    const line = d3.line().x((r) => x(r.month) + x.bandwidth() / 2).y((r) => y(r.out));
+    svg.append('path').datum(p).attr('d', line).style('fill', 'none').style('stroke', 'var(--red)').style('stroke-width', 2.5);
+    svg.selectAll('circle.o').data(p).join('circle').attr('class', 'o').attr('cx', (r) => x(r.month) + x.bandwidth() / 2).attr('cy', (r) => y(r.out)).attr('r', 3).style('fill', 'var(--red)');
+    if (p.some((r) => r.savings)) {
+      const sl = d3.line().x((r) => x(r.month) + x.bandwidth() / 2).y((r) => y(r.savings || 0));
+      svg.append('path').datum(p).attr('d', sl).style('fill', 'none').style('stroke', 'var(--violet)').style('stroke-width', 2.5);
+      svg.selectAll('circle.sv').data(p).join('circle').attr('class', 'sv').attr('cx', (r) => x(r.month) + x.bandwidth() / 2).attr('cy', (r) => y(r.savings || 0)).attr('r', 3).style('fill', 'var(--violet)');
+      const last = p[p.length - 1];
+      svg.append('text').attr('x', W - m.r).attr('y', y(last.savings) - 8).attr('text-anchor', 'end').style('fill', 'var(--violet)').style('font-weight', 700).text('Savings ' + k(last.savings));
+    }
+    svg.selectAll('text.m').data(p).join('text').attr('class', 'm').attr('x', (r) => x(r.month) + x.bandwidth() / 2).attr('y', Hh - 6).attr('text-anchor', 'middle').text((r, i) => (W > 420 || i % 2 === 0) ? r.label.slice(0, 3) : '');
+    const big = p.reduce((a, r) => r.income > a.income ? r : a, p[0]);
+    svg.append('text').attr('x', x(big.month) + x.bandwidth() / 2).attr('y', Math.max(12, y(big.income + big.possible) - 5)).attr('text-anchor', 'middle').style('fill', 'var(--fg)').style('font-weight', 700).text(k(big.income));
+    svg.selectAll('rect.hit').data(p).join('rect').attr('class', 'hit').attr('x', (r) => x(r.month) - x.step() * x.padding() / 2).attr('width', x.step()).attr('y', 0).attr('height', Hh).style('fill', 'transparent')
+      .on('mousemove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.style('display', null).style('left', Math.min(px + 12, W - 210) + 'px').style('top', py + 'px').html('');
+        tip.append('div').style('font-weight', 700).text(r.label);
+        tip.append('div').text('Kyle salary ' + H.fmt(r.salary)); if (r.commission) tip.append('div').text('Commission ' + H.fmt(r.commission)); if (r.possible) tip.append('div').text('Possible commission ' + H.fmt(r.possible)); if (r.maria) tip.append('div').text('Maria ' + H.fmt(r.maria));
+        tip.append('div').text('Expenses ' + H.fmt(r.out)); if (r.savings) tip.append('div').text('Joint savings balance ' + H.fmt(r.savings)); })
+      .on('mouseleave', () => tip.style('display', 'none'));
+  });
+
+  dash.draw('proj-table', (tb) => {
+    tb.replaceChildren(); const p = proj();
+    if (!p) { const td = tb.insertRow().insertCell(); td.colSpan = 9; td.textContent = '—'; return; }
+    p.forEach((r) => {
+      const tr = tb.insertRow(); tr.dataset.key = r.month;
+      tr.insertCell().textContent = r.label;
+      [r.salary, r.commission, r.maria, r.income, r.out, r.oneoff, r.net, r.balance].forEach((v, i) => { const c = tr.insertCell(); c.className = 'num' + (i >= 6 ? (v < 0 ? ' r' : ' g') : ''); c.textContent = ([1, 2, 5].includes(i) && !v) ? '' : H.fmt(v); });
+    });
+  });
+
+  const updE = (id, patch) => H.save((db) => db.doc('data/household/events/' + id).update(patch));
+  dash.draw('events-table', (tb) => {
+    tb.replaceChildren(); const t = dash.data('events');
+    if (t.status !== 'ok') { const td = tb.insertRow().insertCell(); td.colSpan = 6; td.textContent = t.status === 'error' ? 'One-offs didn\'t load.' : '—'; return; }
+    t.data.slice().sort((a, b) => (a.month || '').localeCompare(b.month || '')).forEach((e) => {
+      const tr = tb.insertRow(); tr.dataset.key = e.id;
+      const c0 = tr.insertCell(); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = !!e.include; cb.setAttribute('aria-label', 'Count it'); cb.addEventListener('change', () => updE(e.id, { include: cb.checked })); c0.appendChild(cb);
+      const c1 = tr.insertCell(); const ms = mk('select'); ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].forEach((n, i) => ms.add(new Option(n + ' 2027', '2027-' + String(i + 1).padStart(2, '0')))); ms.value = e.month; ms.setAttribute('aria-label', 'Month'); ms.addEventListener('change', () => updE(e.id, { month: ms.value })); c1.appendChild(ms);
+      const c2 = tr.insertCell(); const li = mk('input'); li.value = e.label || ''; li.style.width = '100%'; li.style.minWidth = '220px'; li.setAttribute('aria-label', 'What'); li.addEventListener('change', () => updE(e.id, { label: li.value.trim() || e.label })); c2.appendChild(li);
+      const c3 = tr.insertCell(); c3.className = 'num'; const ai = H.money(e.amount, '$0', true, (v) => updE(e.id, { amount: v || 0 })); ai.className = 'sm'; ai.setAttribute('aria-label', 'Amount, negative for money out'); c3.appendChild(ai);
+      const b = mk('span', 'badge ' + (!e.include ? 'b-maybe' : e.amount < 0 ? 'b-out' : 'b-in'), !e.include ? 'not counted' : e.amount < 0 ? 'out' : 'in'); c3.append(' ', b);
+      const c4 = tr.insertCell(); c4.style.whiteSpace = 'normal'; c4.style.minWidth = '200px'; c4.style.color = 'var(--dim)'; c4.style.fontSize = '12px'; c4.textContent = e.note || '';
+      const c5 = tr.insertCell(); const x = mk('button', 'rm', '✕'); x.style.position = 'static'; x.type = 'button'; x.setAttribute('aria-label', 'Remove');
+      x.addEventListener('click', () => { if (!x.classList.contains('arm')) { x.classList.add('arm'); x.textContent = 'Remove?'; setTimeout(() => { x.classList.remove('arm'); x.textContent = '✕'; }, 4000); return; } H.save((db) => db.doc('data/household/events/' + e.id).delete()); });
+      c5.appendChild(x);
+    });
+  });
+  document.querySelectorAll('#add-event').forEach((b) => b.addEventListener('click', () => H.save((db) => db.collection('data/household/events').add({ month: '2027-02', label: 'New one-off', amount: 0, include: true, note: '' }))));
+})();
+</script>
+
+</div></body></html>
