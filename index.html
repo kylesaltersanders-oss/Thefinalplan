@@ -1052,7 +1052,7 @@ dash.calc('projection', {
   document.addEventListener('keydown', (e) => { if (!box.hidden && e.key === 'Escape') close(); });
   const replay = document.getElementById('vmonty'); if (replay) replay.addEventListener('click', open);
   let seen = false; try { seen = !!localStorage.getItem('hb-intro-seen4'); } catch (e) {}
-  if (!seen) open(); else document.getElementById('dock').hidden = false;
+  open(); window.scrollTo(0, 0); // public link: always start on the intro
 })();
 </script>
 
